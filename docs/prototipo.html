@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urdi Cotizador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f8f2; --surface:#ffffff; --ink:#12291c; --muted:#5d7466; --line:#dbe9dc;
+  --brand:#1f8a4c; --brand-ink:#ffffff; --deep:#0f3d26; --deep-ink:#e8f6ec; --accent:#0f6b47;
+  --soft:#e2f3e5; --lime:#c7f07a; --ok:#2fb36a;
+  --shadow:0 10px 30px rgba(18,41,28,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1712; --surface:#16231b; --ink:#eaf5ec; --muted:#9db8a6; --line:#25382c;
+    --brand:#4cc983; --brand-ink:#0e1712; --deep:#0a2a1a; --deep-ink:#e8f6ec; --accent:#7fdcab;
+    --soft:#1b3326; --lime:#b4e36a; --ok:#4cc983; --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1712; --surface:#16231b; --ink:#eaf5ec; --muted:#9db8a6; --line:#25382c;
+  --brand:#4cc983; --brand-ink:#0e1712; --deep:#0a2a1a; --deep-ink:#e8f6ec; --accent:#7fdcab;
+  --soft:#1b3326; --lime:#b4e36a; --ok:#4cc983; --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,.brand,.num{font-family:"Bricolage Grotesque",Inter,sans-serif;letter-spacing:-.02em}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.hidden{display:none!important}
+
+/* promo bar */
+.promo{background:var(--deep);color:var(--deep-ink);font-size:13px;text-align:center;padding:8px 16px}
+.promo b{color:var(--lime)}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:66px;gap:16px}
+.brand{font-weight:800;font-size:23px;display:flex;align-items:center;gap:8px}
+.brand i{width:28px;height:28px;border-radius:9px;background:var(--brand);display:inline-block;transform:rotate(-8deg);box-shadow:4px 4px 0 var(--lime)}
+nav{display:flex;gap:22px;font-size:14px;font-weight:600;color:var(--muted)}
+nav a:hover{color:var(--ink)}
+.cart-btn{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:14px;white-space:nowrap}
+.badge{min-width:22px;height:22px;border-radius:999px;background:var(--brand);color:var(--brand-ink);font-size:12px;display:grid;place-items:center;padding:0 6px}
+
+/* hero */
+.hero{padding:52px 0 36px;display:grid;gap:32px;grid-template-columns:1.1fr .9fr;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--accent);background:var(--soft);padding:6px 12px;border-radius:999px;margin-bottom:16px}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--brand)}
+.hero h1{font-size:clamp(38px,6vw,66px);line-height:.98;font-weight:800}
+.hero h1 span{color:var(--brand);position:relative;white-space:nowrap}
+.hero h1 span::after{content:"";position:absolute;left:0;right:0;bottom:.06em;height:.22em;background:var(--lime);z-index:-1;border-radius:4px;opacity:.8}
+.hero p{color:var(--muted);font-size:18px;margin:18px 0 26px;max-width:46ch}
+.ctas{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.cta{display:inline-flex;align-items:center;gap:10px;background:var(--brand);color:var(--brand-ink);font-weight:700;font-size:17px;padding:16px 26px;border-radius:16px;box-shadow:0 8px 24px color-mix(in srgb,var(--brand) 35%,transparent);transition:transform .15s}
+.cta:hover{transform:translateY(-2px)}
+.link-cta{font-weight:700;color:var(--accent);border-bottom:2px solid var(--lime)}
+.collage{position:relative;height:340px}
+.tile{position:absolute;border-radius:24px;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;font-family:"Bricolage Grotesque";font-weight:800;font-size:20px;color:#fff;box-shadow:var(--shadow)}
+.tile small{font-family:Inter;font-weight:500;font-size:12px;opacity:.85}
+.t1{inset:0 42% 44% 0;background:#1f8a4c;transform:rotate(-4deg)}
+.t2{inset:8% 0 52% 54%;background:#0f5c3a;transform:rotate(5deg)}
+.t3{inset:56% 46% 0 6%;background:#c7f07a;color:#12291c;transform:rotate(3deg)}
+.t4{inset:50% 2% 4% 58%;background:#2a9d8f;transform:rotate(-6deg)}
+.sticker{position:absolute;top:40%;left:44%;width:88px;height:88px;border-radius:50%;background:var(--surface);border:2px dashed var(--brand);display:grid;place-items:center;text-align:center;font-size:12px;font-weight:700;color:var(--brand);transform:rotate(-12deg);z-index:2;line-height:1.2}
+
+/* marquee */
+.marquee{background:var(--brand);color:var(--brand-ink);overflow:hidden;white-space:nowrap;padding:12px 0;font-weight:600;font-size:15px}
+.track{display:inline-flex;gap:40px;animation:scroll 28s linear infinite;padding-left:40px}
+.track span::before{content:"✦";margin-right:12px;color:var(--lime)}
+@keyframes scroll{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.track{animation:none}}
+
+/* sections */
+section.block{padding:64px 0 16px}
+.head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.head h2{font-size:clamp(28px,4vw,40px);font-weight:800;line-height:1.05}
+.head p{color:var(--muted);max-width:52ch;margin-top:6px}
+.kicker{font-size:13px;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+
+/* categories */
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.cat{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px;text-align:left;display:flex;flex-direction:column;gap:14px;transition:transform .15s,border-color .15s,box-shadow .15s}
+.cat:hover{transform:translateY(-3px);border-color:var(--brand);box-shadow:var(--shadow)}
+.cat .ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center}
+.cat .ico svg{width:28px;height:28px}
+.cat h3{font-size:21px;font-weight:700}
+.cat small{color:var(--muted);font-size:14px;display:block}
+.cat .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.from{color:var(--muted)}
+.from b{color:var(--ink);font-size:16px}
+.go{font-weight:700;color:var(--brand)}
+.tag{position:absolute;top:16px;right:16px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--lime);color:#12291c}
+
+/* items */
+.crumbs{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted);margin-bottom:10px}
+.crumbs button{color:var(--accent);font-weight:700}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.thumb{aspect-ratio:4/3;display:grid;place-items:center;position:relative}
+.thumb svg{width:64px;height:64px;opacity:.9}
+.thumb .tag{top:12px;right:12px}
+.item-body{padding:16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.item h3{font-size:18px;font-weight:700}
+.item .desc{color:var(--muted);font-size:14px}
+.price{font-weight:700;font-size:18px}
+.price small{font-weight:500;color:var(--muted);font-size:13px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{font-size:13px;padding:6px 10px;border-radius:999px;border:1px solid var(--line)}
+.opt.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto}
+.qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px}
+.qty button{width:36px;height:38px;font-size:18px}
+.qty input{width:52px;height:38px;border:0;background:none;text-align:center;color:var(--ink);font:inherit;font-weight:600}
+.add{background:var(--ink);color:var(--bg);font-weight:600;padding:10px 14px;border-radius:12px;font-size:14px}
+.add.done{background:var(--ok);color:#fff}
+
+/* packs */
+.packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.pack{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:12px;position:relative}
+.pack.best{background:var(--deep);color:var(--deep-ink);border-color:var(--deep)}
+.pack.best .muted{color:color-mix(in srgb,var(--deep-ink) 70%,transparent)}
+.pack h3{font-size:20px}
+.pack .num{font-size:34px;font-weight:800;line-height:1}
+.pack .num small{display:block;font-size:13px;font-family:Inter;font-weight:500;opacity:.7;margin-top:4px}
+.pack.best .tag{top:-11px;right:20px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.pack ul{list-style:none;display:grid;gap:6px;font-size:14px}
+.pack li::before{content:"✓ ";color:var(--brand);font-weight:700}
+.pack.best li::before{color:var(--lime)}
+.muted{color:var(--muted);font-size:14px}
+.pack-btn{margin-top:auto;padding:12px;border-radius:12px;font-weight:700;border:1px solid var(--line);text-align:center}
+.pack.best .pack-btn{background:var(--lime);color:#12291c;border-color:var(--lime)}
+.pack-btn.done{background:var(--ok);color:#fff;border-color:var(--ok)}
+
+/* how it works */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px}
+.step .n{font-family:"Bricolage Grotesque";font-weight:800;font-size:15px;width:36px;height:36px;border-radius:12px;background:var(--soft);color:var(--brand);display:grid;place-items:center;margin-bottom:14px}
+.step h3{font-size:18px;margin-bottom:4px}
+.step p{color:var(--muted);font-size:14px}
+.track-card{margin-top:16px;background:var(--deep);color:var(--deep-ink);border-radius:24px;padding:26px;display:grid;grid-template-columns:.8fr 1.2fr;gap:24px;align-items:center}
+.track-card h3{font-size:26px}
+.track-card p{opacity:.8;font-size:15px;margin-top:6px}
+.stages{display:flex;justify-content:space-between;position:relative}
+.stages::before{content:"";position:absolute;top:15px;left:6%;right:6%;height:3px;background:color-mix(in srgb,var(--deep-ink) 25%,transparent)}
+.stages::after{content:"";position:absolute;top:15px;left:6%;width:52%;height:3px;background:var(--lime)}
+.stage{position:relative;z-index:1;text-align:center;font-size:12px;width:20%;display:flex;flex-direction:column;align-items:center;gap:8px}
+.stage i{width:32px;height:32px;border-radius:50%;background:var(--deep);border:3px solid color-mix(in srgb,var(--deep-ink) 35%,transparent);display:grid;place-items:center;font-style:normal;font-weight:700}
+.stage.done i{background:var(--lime);border-color:var(--lime);color:#12291c}
+
+/* customers */
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.ph{aspect-ratio:1;border-radius:18px;border:2px dashed var(--line);display:grid;place-items:center;color:var(--muted);font-size:13px;text-align:center;padding:10px;background:var(--surface)}
+
+/* faq */
+.faq{display:grid;gap:10px;max-width:780px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 20px}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";font-size:20px;color:var(--brand);line-height:1}
+details[open] summary::after{content:"–"}
+details p{color:var(--muted);margin-top:10px;font-size:15px}
+
+/* footer */
+footer{margin-top:72px;background:var(--deep);color:var(--deep-ink);padding:40px 0 28px}
+.fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:24px}
+footer h4{font-size:14px;margin-bottom:10px;color:var(--lime)}
+footer li{list-style:none;font-size:14px;opacity:.8;margin-bottom:6px}
+footer .brand{color:var(--deep-ink);margin-bottom:10px}
+.legal{margin-top:28px;padding-top:18px;border-top:1px solid color-mix(in srgb,var(--deep-ink) 15%,transparent);font-size:13px;opacity:.7}
+
+/* floating wa */
+.fab{position:fixed;right:18px;bottom:18px;z-index:30;width:56px;height:56px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.fab svg{width:28px;height:28px}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(440px,100%);background:var(--surface);z-index:50;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.d-head{display:flex;justify-content:space-between;align-items:center;padding:20px;border-bottom:1px solid var(--line)}
+.d-head h2{font-size:22px}
+.d-body{flex:1;overflow:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+.line{display:flex;gap:12px;align-items:flex-start;padding-bottom:12px;border-bottom:1px dashed var(--line)}
+.line .dot{width:40px;height:40px;border-radius:12px;flex:none}
+.line b{display:block;font-size:15px}
+.line span{color:var(--muted);font-size:13px}
+.line .amt{margin-left:auto;font-weight:600;text-align:right;white-space:nowrap}
+.line .rm{color:var(--muted);font-size:12px;text-decoration:underline}
+.empty{color:var(--muted);text-align:center;padding:40px 0}
+.totals{padding:16px 20px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px;font-size:15px}
+.totals>div{display:flex;justify-content:space-between}
+.totals .grand{font-size:20px;font-weight:800;font-family:"Bricolage Grotesque"}
+.totals>.form{display:grid;grid-template-columns:1fr;width:100%;gap:8px;margin-top:10px}
+.form input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.send{gap:8px;margin-top:6px}
+.send button{flex:1;padding:14px;border-radius:14px;font-weight:700}
+.wa{background:#25d366;color:#0b2a17}
+.mail{border:1px solid var(--line)}
+.note{font-size:12px;color:var(--muted);text-align:center;display:block!important}
+
+@media (max-width:860px){
+  nav{display:none}
+  .hero{grid-template-columns:1fr;padding-top:32px}
+  .collage{height:240px}
+  .steps{grid-template-columns:1fr 1fr}
+  .track-card{grid-template-columns:1fr}
+  .gallery{grid-template-columns:1fr 1fr}
+  .fgrid{grid-template-columns:1fr}
+}
+@media (max-width:480px){
+  .steps{grid-template-columns:1fr}
+  .stage span{font-size:10px}
+}
+</style>
+</head>
+<body>
+
+<div class="promo">Diseño <b>gratis</b> en tu primer pedido · Te enviamos una prueba digital antes de producir</div>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top"><i></i>Urdi</a>
+    <nav>
+      <a href="#categorias">Categorías</a>
+      <a href="#paquetes">Paquetes</a>
+      <a href="#como">Cómo funciona</a>
+      <a href="#faq">Preguntas</a>
+    </nav>
+    <button class="cart-btn" id="openCart">Mi cotización <span class="badge" id="count">0</span></button>
+  </div>
+</header>
+
+<main id="top">
+  <div id="home">
+    <div class="wrap">
+      <section class="hero">
+        <div>
+          <span class="eyebrow">Personalizados para negocios, escuelas y eventos</span>
+          <h1>Tu marca en todo. <span>Cotiza</span> en minutos.</h1>
+          <p>Stickers, sellos, bordados, pulseras y reconocimientos. Elige, arma tu pedido y recibe tu propuesta por WhatsApp o correo.</p>
+          <div class="ctas">
+            <a class="cta" href="#categorias">Cotizar ahora
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <a class="link-cta" href="#paquetes">Ver paquetes →</a>
+          </div>
+        </div>
+        <div class="collage" aria-hidden="true">
+          <div class="tile t1">Stickers<small>desde $3.50 c/u</small></div>
+          <div class="tile t2">Sellos<small>desde $180</small></div>
+          <div class="tile t3">Pulseras<small>desde $15 c/u</small></div>
+          <div class="tile t4">Bordados<small>desde $60</small></div>
+          <div class="sticker">Diseño<br>gratis</div>
+        </div>
+      </section>
+    </div>
+
+    <div class="marquee" aria-label="Beneficios">
+      <div class="track" id="track"></div>
+    </div>
+
+    <div class="wrap">
+      <section class="block" id="categorias">
+        <div class="head">
+          <div>
+            <div class="kicker">Paso 1</div>
+            <h2>¿Qué quieres cotizar?</h2>
+            <p>Elige una categoría para ver opciones, tamaños y precios.</p>
+          </div>
+        </div>
+        <div class="cats" id="cats"></div>
+      </section>
+
+      <section class="block" id="paquetes">
+        <div class="head">
+          <div>
+            <div class="kicker">Ahorra más</div>
+            <h2>Paquetes listos. Un solo precio.</h2>
+            <p>Combinaciones pensadas para emprendedores y eventos. Agrégalos directo a tu cotización.</p>
+          </div>
+        </div>
+        <div class="packs" id="packs"></div>
+      </section>
+
+      <section class="block" id="como">
+        <div class="head">
+          <div>
+            <div class="kicker">Así de fácil</div>
+            <h2>Cómo funciona</h2>
+          </div>
+        </div>
+        <div class="steps">
+          <div class="step"><div class="n">1</div><h3>Elige</h3><p>Escoge la categoría y los productos que necesitas.</p></div>
+          <div class="step"><div class="n">2</div><h3>Arma</h3><p>Ajusta opciones y cantidades. Ves el total al momento.</p></div>
+          <div class="step"><div class="n">3</div><h3>Recibe tu propuesta</h3><p>Te llega una liga con la cotización por WhatsApp o correo.</p></div>
+          <div class="step"><div class="n">4</div><h3>Producimos</h3><p>Aprobada la prueba digital, fabricamos y te avisamos al terminar.</p></div>
+        </div>
+        <div class="track-card">
+          <div>
+            <h3>Sigue tu pedido</h3>
+            <p>Con la misma liga de tu cotización ves en qué etapa va tu pedido.</p>
+          </div>
+          <div class="stages">
+            <div class="stage done"><i>✓</i><span>Cotización aprobada</span></div>
+            <div class="stage done"><i>✓</i><span>Diseño confirmado</span></div>
+            <div class="stage done"><i>3</i><span>En producción</span></div>
+            <div class="stage"><i>4</i><span>Control de calidad</span></div>
+            <div class="stage"><i>5</i><span>Listo para entrega</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="head">
+          <div>
+            <div class="kicker">Clientes reales</div>
+            <h2>Pedidos reales. Clientes reales.</h2>
+            <p>Espacio para fotos de trabajos entregados o publicaciones de Instagram del negocio.</p>
+          </div>
+        </div>
+        <div class="gallery">
+          <div class="ph">Foto de pedido</div><div class="ph">Foto de pedido</div>
+          <div class="ph">Foto de pedido</div><div class="ph">Foto de pedido</div>
+        </div>
+      </section>
+
+      <section class="block" id="faq">
+        <div class="head"><div><div class="kicker">Dudas</div><h2>Preguntas frecuentes</h2></div></div>
+        <div class="faq">
+          <details><summary>¿Tienen pedido mínimo?</summary><p>Depende del producto. En stickers y pulseras recomendamos desde 10 piezas; sellos y placas se hacen desde una pieza.</p></details>
+          <details><summary>¿El diseño tiene costo?</summary><p>Si ya tienes tu logo o arte, lo adaptamos sin costo. Si lo necesitas desde cero, te lo cotizamos aparte.</p></details>
+          <details><summary>¿Veo cómo quedará antes de producir?</summary><p>Sí. Te enviamos una prueba digital y solo producimos cuando la apruebas.</p></details>
+          <details><summary>¿Cuánto tarda mi pedido?</summary><p>Normalmente de 3 a 7 días hábiles después de aprobar el diseño, según el producto y la cantidad.</p></details>
+          <details><summary>¿Cómo pago?</summary><p>Con transferencia o en el local. Se pide un anticipo para iniciar la producción.</p></details>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="wrap hidden" id="stepItems">
+    <section class="block" style="padding-top:36px">
+      <div class="crumbs"><button id="back">← Categorías</button><span>/</span><span id="crumbName"></span></div>
+      <div class="head">
+        <div>
+          <div class="kicker">Paso 2</div>
+          <h2 id="catTitle"></h2>
+          <p id="catDesc"></p>
+        </div>
+      </div>
+      <div class="items" id="items"></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <div class="brand"><i></i>Urdi</div>
+        <p style="opacity:.8;font-size:14px;max-width:34ch">Personalizados para tu negocio y tus eventos. Cotiza en línea y recibe tu propuesta al momento.</p>
+      </div>
+      <div><h4>Productos</h4><ul id="fcats"></ul></div>
+      <div><h4>Contacto</h4><ul><li>WhatsApp: 55 0000 0000</li><li>contacto@urdi.mx</li><li>Ciudad de México</li><li>Lun a Sáb, 10:00 a 19:00</li></ul></div>
+    </div>
+    <div class="legal">Ejemplo de diseño · Productos, precios y datos de contacto ilustrativos.</div>
+  </div>
+</footer>
+
+<a class="fab" href="https://wa.me/" target="_blank" rel="noopener" aria-label="WhatsApp">
+  <svg viewBox="0 0 24 24" fill="#0b2a17"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.4-5.9c-.2-.1-1.4-.7-1.7-.8s-.4-.1-.5.1-.6.8-.8 1-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3a.4.4 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .2-1.2c-.1-.1-.2-.2-.5-.3z"/></svg>
+</a>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Mi cotización">
+  <div class="d-head">
+    <h2>Mi cotización</h2>
+    <button id="closeCart" aria-label="Cerrar">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="d-body" id="lines"></div>
+  <div class="totals">
+    <div><span>Subtotal</span><span id="sub">$0</span></div>
+    <div><span>IVA (16%)</span><span id="iva">$0</span></div>
+    <div class="grand"><span>Total</span><span id="tot">$0</span></div>
+    <div class="form">
+      <input id="cName" placeholder="Nombre del cliente">
+      <input id="cPhone" placeholder="WhatsApp (10 dígitos)" inputmode="tel">
+    </div>
+    <div class="send">
+      <button class="wa" id="sendWa">Enviar por WhatsApp</button>
+      <button class="mail" id="sendMail">Correo</button>
+    </div>
+    <p class="note">En el sistema final se genera una liga con la propuesta armada.</p>
+  </div>
+</aside>
+
+<script>
+const ICONS = {
+  sticker:'<path d="M14 3H6a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h8l7-7V6a3 3 0 0 0-3-3h-4z"/><path d="M14 21v-4a3 3 0 0 1 3-3h4"/>',
+  stamp:'<path d="M9 3h6v6l3 4H6l3-4z"/><rect x="4" y="13" width="16" height="4" rx="1"/><path d="M5 21h14"/>',
+  thread:'<circle cx="12" cy="12" r="8"/><path d="M8 9c3 1 5 1 8 0M8 15c3-1 5-1 8 0M12 4v16"/>',
+  bracelet:'<ellipse cx="12" cy="12" rx="9" ry="6"/><circle cx="7" cy="9" r="1.5"/><circle cx="12" cy="7" r="1.5"/><circle cx="17" cy="9" r="1.5"/>',
+  medal:'<circle cx="12" cy="15" r="6"/><path d="M8 3l4 6 4-6M12 12v6M9.5 15h5"/>',
+  key:'<circle cx="8" cy="14" r="5"/><path d="M12 10l8-8M17 5l2 2M15 7l2 2"/>',
+  box:'<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/>'
+};
+const svg = (k,c) => `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>`;
+
+const CATS = [
+  {id:'stickers', name:'Stickers', icon:'sticker', color:'#1f8a4c', tag:'Más pedido', desc:'Vinil y papel, corte a la forma, para empaques y marcas.', items:[
+    {n:'Sticker circular', d:'5 cm, vinil brillante', p:3.5, u:'pza', tag:'Más pedido', opts:['Brillante','Mate','Holográfico']},
+    {n:'Sticker corte a la forma', d:'Hasta 7 cm, vinil', p:5, u:'pza', opts:['Brillante','Mate']},
+    {n:'Hoja de stickers', d:'Carta, varios diseños', p:45, u:'hoja', opts:['Papel','Vinil']},
+  ]},
+  {id:'sellos', name:'Sellos', icon:'stamp', color:'#0f5c3a', desc:'Sellos personalizados para negocio, empaques y escuela.', items:[
+    {n:'Sello autoentintable', d:'Logo o texto, 4×2 cm', p:280, u:'pza', tag:'Más pedido', opts:['Negro','Azul','Rojo']},
+    {n:'Sello de madera', d:'Para empaque kraft', p:220, u:'pza', opts:['3 cm','5 cm']},
+    {n:'Sello para galletas', d:'Acrílico, uso alimenticio', p:180, u:'pza', opts:['Redondo','Cuadrado']},
+  ]},
+  {id:'bordados', name:'Bordados', icon:'thread', color:'#2a9d8f', desc:'Logos y nombres bordados en prendas y parches.', items:[
+    {n:'Bordado en playera', d:'Logo hasta 9 cm', p:95, u:'pza', opts:['Pecho','Espalda']},
+    {n:'Parche bordado', d:'Con termoadherible', p:60, u:'pza', opts:['5 cm','8 cm']},
+    {n:'Gorra bordada', d:'Gorra incluida', p:220, u:'pza', tag:'Nuevo', opts:['Negra','Blanca','Beige']},
+  ]},
+  {id:'pulseras', name:'Pulseras', icon:'bracelet', color:'#6a994e', tag:'Para eventos', desc:'Pulseras para eventos, recuerdos y control de acceso.', items:[
+    {n:'Pulsera de tela', d:'Sublimada, cierre de seguridad', p:18, u:'pza', opts:['1 color','Full color']},
+    {n:'Pulsera de silicón', d:'Grabada o impresa', p:15, u:'pza', opts:['Grabada','Impresa']},
+    {n:'Pulsera de chaquira', d:'Con nombre', p:35, u:'pza', opts:['Colores','Neutros']},
+  ]},
+  {id:'reconocimientos', name:'Reconocimientos', icon:'medal', color:'#386641', desc:'Medallas, diplomas y placas para escuelas y empresas.', items:[
+    {n:'Diploma impreso', d:'Papel opalina, carta', p:25, u:'pza', opts:['Sin marco','Con marco']},
+    {n:'Medalla con listón', d:'Metal, grabado frontal', p:65, u:'pza', opts:['Oro','Plata','Bronce']},
+    {n:'Placa de acrílico', d:'Grabado láser, 15×20 cm', p:350, u:'pza', opts:['Transparente','Espejo']},
+  ]},
+  {id:'llaveros', name:'Llaveros', icon:'key', color:'#52b788', desc:'Llaveros personalizados para recuerdos y marcas.', items:[
+    {n:'Llavero acrílico', d:'Impreso a dos caras', p:30, u:'pza', opts:['Redondo','Corte a la forma']},
+    {n:'Llavero de madera', d:'Grabado láser', p:28, u:'pza', opts:['Natural','Pintado']},
+  ]},
+];
+
+const PACKS = [
+  {n:'Kit Muestra', p:290, d:'Para probar antes de un pedido grande.', inc:['50 stickers circulares','1 hoja de stickers','Prueba digital incluida']},
+  {n:'Kit Emprendedor', p:890, d:'Lo básico para tu marca.', inc:['200 stickers de tu logo','1 sello autoentintable','Diseño adaptado gratis'], best:true},
+  {n:'Kit Evento', p:1490, d:'Para fiestas, XV años y graduaciones.', inc:['80 pulseras de tela','80 stickers personalizados','20 llaveros acrílicos']},
+  {n:'Kit Escolar', p:2290, d:'Fin de curso y reconocimientos.', inc:['30 diplomas con marco','30 medallas con listón','Entrega prioritaria']},
+];
+
+const BENEFITS = ['Diseño gratis','Prueba digital antes de producir','Cotización al momento','Entrega en CDMX','Pedidos desde 10 piezas','Envío de propuesta por WhatsApp'];
+
+const $ = s => document.querySelector(s);
+const money = v => v.toLocaleString('es-MX',{style:'currency',currency:'MXN'});
+let cart = [];
+
+function flash(b, txt){
+  const old = b.textContent; b.textContent = '✓ ' + txt; b.classList.add('done');
+  setTimeout(()=>{ b.textContent = old; b.classList.remove('done'); },1200);
+}
+
+function renderStatic(){
+  const row = BENEFITS.map(b=>`<span>${b}</span>`).join('');
+  $('#track').innerHTML = row + row;
+  $('#fcats').innerHTML = CATS.map(c=>`<li>${c.name}</li>`).join('');
+  $('#packs').innerHTML = PACKS.map((k,i)=>`
+    <div class="pack ${k.best?'best':''}">
+      ${k.best?'<span class="tag">Mejor valor</span>':''}
+      <h3>${k.n}</h3>
+      <p class="muted">${k.d}</p>
+      <div class="num">${money(k.p)} <small>+ IVA</small></div>
+      <ul>${k.inc.map(x=>`<li>${x}</li>`).join('')}</ul>
+      <button class="pack-btn" data-i="${i}">Agregar a cotización</button>
+    </div>`).join('');
+  document.querySelectorAll('.pack-btn').forEach(b => b.onclick = () => {
+    const k = PACKS[+b.dataset.i];
+    cart.push({cat:'Paquete', color:'#1f8a4c', n:k.n, opt:k.inc.join(', '), q:1, p:k.p, u:'paquete'});
+    renderCart(); flash(b,'Agregado');
+  });
+}
+
+function renderCats(){
+  $('#cats').innerHTML = CATS.map(c => {
+    const min = Math.min(...c.items.map(i=>i.p));
+    return `
+    <button class="cat" data-id="${c.id}">
+      ${c.tag?`<span class="tag">${c.tag}</span>`:''}
+      <span class="ico" style="background:${c.color}1f">${svg(c.icon,c.color)}</span>
+      <div><h3>${c.name}</h3><small>${c.desc}</small></div>
+      <div class="foot"><span class="from">desde <b>${money(min)}</b></span><span class="go">Cotizar →</span></div>
+    </button>`}).join('');
+  document.querySelectorAll('.cat').forEach(b => b.onclick = () => openCat(b.dataset.id));
+}
+
+function openCat(id){
+  const c = CATS.find(x => x.id === id);
+  $('#crumbName').textContent = c.name;
+  $('#catTitle').textContent = c.name;
+  $('#catDesc').textContent = c.desc;
+  $('#items').innerHTML = c.items.map((it,i) => `
+    <article class="item" data-i="${i}">
+      <div class="thumb" style="background:${c.color}1a">${it.tag?`<span class="tag">${it.tag}</span>`:''}${svg(c.icon,c.color)}</div>
+      <div class="item-body">
+        <h3>${it.n}</h3>
+        <p class="desc">${it.d}</p>
+        <div class="opts">${it.opts.map((o,k)=>`<button class="opt ${k===0?'on':''}">${o}</button>`).join('')}</div>
+        <div class="price">${money(it.p)} <small>/ ${it.u}</small></div>
+        <div class="row">
+          <div class="qty"><button class="minus" aria-label="Menos">−</button><input type="number" value="10" min="1" aria-label="Cantidad"><button class="plus" aria-label="Más">+</button></div>
+          <button class="add">Agregar</button>
+        </div>
+      </div>
+    </article>`).join('');
+  document.querySelectorAll('.item').forEach(el => {
+    const it = c.items[+el.dataset.i];
+    const inp = el.querySelector('input');
+    el.querySelectorAll('.opt').forEach(o => o.onclick = () => {
+      el.querySelectorAll('.opt').forEach(x => x.classList.remove('on')); o.classList.add('on');
+    });
+    el.querySelector('.minus').onclick = () => inp.value = Math.max(1, (+inp.value||1) - 1);
+    el.querySelector('.plus').onclick = () => inp.value = (+inp.value||0) + 1;
+    el.querySelector('.add').onclick = e => {
+      const opt = el.querySelector('.opt.on').textContent;
+      cart.push({cat:c.name, color:c.color, n:it.n, opt, q:Math.max(1,+inp.value||1), p:it.p, u:it.u});
+      renderCart(); flash(e.currentTarget,'Agregado');
+    };
+  });
+  $('#home').classList.add('hidden');
+  $('#stepItems').classList.remove('hidden');
+  window.scrollTo({top:0});
+}
+
+function backToCats(){
+  $('#stepItems').classList.add('hidden');
+  $('#home').classList.remove('hidden');
+  $('#categorias').scrollIntoView();
+}
+
+function renderCart(){
+  $('#count').textContent = cart.length;
+  const sub = cart.reduce((s,l)=>s+l.p*l.q,0), iva = sub*.16;
+  $('#sub').textContent = money(sub); $('#iva').textContent = money(iva); $('#tot').textContent = money(sub+iva);
+  $('#lines').innerHTML = cart.length ? cart.map((l,i)=>`
+    <div class="line">
+      <span class="dot" style="background:${l.color}33"></span>
+      <div><b>${l.n}</b><span>${l.cat} · ${l.opt} · ${l.q} ${l.u} × ${money(l.p)}</span><br><button class="rm" data-i="${i}">Quitar</button></div>
+      <div class="amt">${money(l.p*l.q)}</div>
+    </div>`).join('') : '<p class="empty">Aún no agregas productos.<br>Elige una categoría o un paquete para empezar.</p>';
+  document.querySelectorAll('.rm').forEach(b => b.onclick = () => { cart.splice(+b.dataset.i,1); renderCart(); });
+}
+
+function summary(){
+  const sub = cart.reduce((s,l)=>s+l.p*l.q,0);
+  const name = $('#cName').value.trim();
+  return `Hola${name?' '+name:''}, esta es tu cotización de Urdi:\n\n` +
+    cart.map(l=>`• ${l.n} (${l.opt}) – ${l.q} ${l.u}: ${money(l.p*l.q)}`).join('\n') +
+    `\n\nSubtotal: ${money(sub)}\nIVA: ${money(sub*.16)}\nTotal: ${money(sub*1.16)}`;
+}
+
+function toggle(on){ $('#drawer').classList.toggle('on',on); $('#scrim').classList.toggle('on',on); }
+
+document.querySelectorAll('nav a, .ctas a').forEach(a => a.addEventListener('click', () => {
+  if(!$('#stepItems').classList.contains('hidden')){ $('#stepItems').classList.add('hidden'); $('#home').classList.remove('hidden'); }
+}));
+$('#back').onclick = backToCats;
+$('#openCart').onclick = () => toggle(true);
+$('#closeCart').onclick = () => toggle(false);
+$('#scrim').onclick = () => toggle(false);
+$('#sendWa').onclick = () => {
+  if(!cart.length){ $('#lines').querySelector('.empty')?.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:250}); return; }
+  const ph = $('#cPhone').value.replace(/\D/g,'');
+  window.open(`https://wa.me/${ph?'52'+ph:''}?text=${encodeURIComponent(summary())}`,'_blank');
+};
+$('#sendMail').onclick = () => {
+  if(!cart.length) return;
+  window.location.href = `mailto:?subject=${encodeURIComponent('Tu cotización de Urdi')}&body=${encodeURIComponent(summary())}`;
+};
+
+renderStatic(); renderCats(); renderCart();
+</script>
+</body>
+</html>
