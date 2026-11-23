@@ -44,3 +44,6 @@ next-env.d.ts
 # herramientas locales (no son parte del proyecto)
 .claude/
 supabase/.temp/
+
+.vercel
+.env*
