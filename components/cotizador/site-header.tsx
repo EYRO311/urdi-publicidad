@@ -18,19 +18,25 @@ export function SiteHeader() {
         )}
       </div>
       <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-md">
-        <div className="mx-auto flex h-[66px] max-w-5xl items-center justify-between gap-4 px-4">
-          <Link href="/" className="flex items-center gap-2 font-heading text-[23px] font-extrabold">
+        <div className="mx-auto flex h-[66px] max-w-6xl items-center justify-between gap-4 px-4">
+          <Link href="/" className="flex items-center gap-2.5 font-heading text-[23px] font-extrabold">
             <span className="inline-block size-7 -rotate-8 rounded-[9px] bg-primary shadow-[4px_4px_0_var(--lime)]" />
             {siteConfig.name}
           </Link>
-          <nav className="hidden items-center gap-5 text-sm font-semibold text-muted-foreground sm:flex">
-            <Link href="/#categorias" className="hover:text-foreground">
+          <nav className="hidden items-center gap-6 text-sm font-semibold text-muted-foreground md:flex">
+            <Link href="/#categorias" className="transition hover:text-foreground">
               Categorías
             </Link>
-            <Link href="/#como" className="hover:text-foreground">
+            <Link href="/#catalogo" className="transition hover:text-foreground">
+              Productos
+            </Link>
+            <Link href="/#ventajas" className="transition hover:text-foreground">
+              Mayoreo
+            </Link>
+            <Link href="/#como" className="transition hover:text-foreground">
               Cómo funciona
             </Link>
-            <Link href="/#faq" className="hover:text-foreground">
+            <Link href="/#faq" className="transition hover:text-foreground">
               Preguntas
             </Link>
           </nav>

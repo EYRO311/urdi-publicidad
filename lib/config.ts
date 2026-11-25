@@ -8,7 +8,7 @@ export const siteConfig = {
   name: "Urdi",
   tagline: "Tu marca en todo. Cotiza en minutos.",
   description:
-    "Stickers, sellos, bordados, pulseras y reconocimientos. Elige, arma tu pedido y recibe tu propuesta por WhatsApp o correo.",
+    "Sellos, pulseras, cintas, botones, bordados y reconocimientos personalizados. Elige opciones, ve el precio al momento y recibe tu propuesta por WhatsApp o correo.",
   promoText: "Diseño gratis en tu primer pedido · Te enviamos una prueba digital antes de producir",
 };
 
@@ -22,26 +22,49 @@ export const contact = {
 };
 
 export const benefits = [
-  "Diseño gratis",
+  "Diseño gratis al adaptar tu logo",
   "Prueba digital antes de producir",
+  "Descuentos automáticos por volumen",
   "Cotización al momento",
   "Entrega en CDMX",
-  "Pedidos desde 10 piezas",
-  "Envío de propuesta por WhatsApp",
+  "Asesoría directa por WhatsApp",
 ];
+
+export const trustHighlights = [
+  {
+    icon: "sparkles",
+    title: "Prueba digital sin costo",
+    description: "Ves cómo queda tu logo o texto antes de pasar a producción. Nada se fabrica sin tu visto bueno.",
+  },
+  {
+    icon: "percent",
+    title: "Descuentos por volumen",
+    description: "El precio baja automáticamente según la cantidad de piezas que elijas en tu cotización.",
+  },
+  {
+    icon: "message-circle",
+    title: "Asesoría real por WhatsApp",
+    description: "Si tienes dudas con medidas, tintas o archivos, un asesor de Urdi te acompaña paso a paso.",
+  },
+  {
+    icon: "map-pin",
+    title: "Producción local en CDMX",
+    description: "Tiempos claros de 3 a 7 días hábiles tras aprobar tu diseño, con atención directa en la ciudad.",
+  },
+] as const;
 
 export const howItWorks = [
   { title: "Elige", description: "Escoge la categoría y los productos que necesitas." },
-  { title: "Arma", description: "Ajusta opciones y cantidades. Ves el total al momento." },
-  { title: "Recibe tu propuesta", description: "Te llega una liga con la cotización por WhatsApp o correo." },
-  { title: "Producimos", description: "Aprobada la prueba digital, fabricamos y te avisamos al terminar." },
+  { title: "Personaliza", description: "Ajusta tamaño, acabado, color y cantidad. Ves el total al momento." },
+  { title: "Recibe tu propuesta", description: "Envía tu cotización y recíbela por WhatsApp o correo al instante." },
+  { title: "Aprobamos y producimos", description: "Te mandamos prueba digital; al aprobarla fabricamos tu pedido." },
 ];
 
 export const faq = [
   {
     question: "¿Tienen pedido mínimo?",
     answer:
-      "Depende del producto. En pulseras y productos por volumen recomendamos desde 10 piezas; sellos y placas se hacen desde una pieza.",
+      "Depende del producto. En pulseras, cintas y botones publicitarios el mínimo empieza desde 10 o 20 piezas; sellos, bordados y placas se hacen desde una pieza.",
   },
   {
     question: "¿El diseño tiene costo?",
@@ -50,6 +73,10 @@ export const faq = [
   {
     question: "¿Veo cómo quedará antes de producir?",
     answer: "Sí. Te enviamos una prueba digital y solo producimos cuando la apruebas.",
+  },
+  {
+    question: "¿Cómo funcionan los descuentos por volumen?",
+    answer: "Al aumentar la cantidad de piezas en cualquier producto, el descuento por mayoreo se aplica automáticamente en tu cotización.",
   },
   {
     question: "¿Cuánto tarda mi pedido?",

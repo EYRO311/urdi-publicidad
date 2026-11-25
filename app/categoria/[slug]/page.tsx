@@ -1,44 +1,80 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
-import { getCategoryBySlug, getGeneralVolumeTiers } from "@/lib/catalog";
-
+import { getCategories, getGeneralVolumeTiers } from "@/lib/catalog";
 import { SiteHeader } from "@/components/cotizador/site-header";
-import { ProductCard } from "@/components/cotizador/product-card";
+import { SiteFooter } from "@/components/cotizador/site-footer";
+import { WhatsappFab } from "@/components/cotizador/whatsapp-fab";
+import { CategoryIcon } from "@/components/cotizador/category-icon";
+import { CategoryCatalog } from "@/components/cotizador/category-catalog";
 
-export default async function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const [category, generalTiers] = await Promise.all([getCategoryBySlug(slug), getGeneralVolumeTiers()]);
+export default async function CategoryPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ temporada?: string }>;
+}) {
+  const [{ slug }, { temporada }, categories, generalTiers] = await Promise.all([
+    params,
+    searchParams,
+    getCategories(),
+    getGeneralVolumeTiers(),
+  ]);
 
+  const category = categories.find((c) => c.slug === slug);
   if (!category) notFound();
 
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-5xl px-4 pt-9 pb-16">
-        <div className="mb-2.5 flex items-center gap-2 text-sm text-muted-foreground">
-          <Link href="/" className="inline-flex items-center gap-1 font-bold text-accent-foreground">
+      <main className="mx-auto max-w-6xl px-4 pt-9 pb-16">
+        <div className="mb-4 flex items-center gap-2 text-sm text-muted-foreground">
+          <Link
+            href="/#categorias"
+            className="inline-flex items-center gap-1 font-bold text-accent-foreground hover:underline"
+          >
             <ChevronLeft className="size-4" /> Categorías
           </Link>
           <span>/</span>
-          <span>{category.name}</span>
+          <span className="font-medium text-foreground">{category.name}</span>
         </div>
-        <div className="mb-6">
-          <div className="mb-2 text-[13px] font-bold tracking-[0.08em] text-primary uppercase">Paso 2</div>
-          <h2 className="font-heading text-[2rem] font-extrabold">{category.name}</h2>
-          {category.description && <p className="mt-1.5 text-muted-foreground">{category.description}</p>}
+
+        <div className="mb-6 flex flex-col gap-4 rounded-[24px] bg-deep p-6 text-deep-foreground sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-4">
+            <span className="grid size-13 shrink-0 place-items-center rounded-2xl bg-lime/15 text-lime">
+              <CategoryIcon name={category.icon} className="size-6" />
+            </span>
+            <div>
+              <div className="mb-1 text-[12px] font-bold tracking-[0.08em] text-lime uppercase">
+                Paso 2 · Elige tus productos
+              </div>
+              <h1 className="font-heading text-[1.9rem] leading-tight font-extrabold sm:text-[2.2rem]">
+                {category.name}
+              </h1>
+              {category.description && (
+                <p className="mt-1 max-w-[54ch] text-sm text-deep-foreground/80">
+                  {category.description}
+                </p>
+              )}
+            </div>
+          </div>
+
+          {category.badge && (
+            <span className="w-fit shrink-0 rounded-full bg-lime px-3 py-1 text-xs font-bold text-[#12291c]">
+              {category.badge}
+            </span>
+          )}
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {category.products.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              categoryName={category.name}
-              generalTiers={generalTiers}
-            />
-          ))}
-        </div>
+
+        <CategoryCatalog
+          category={category}
+          generalTiers={generalTiers}
+          initialSeason={temporada}
+        />
       </main>
+      <SiteFooter categories={categories} />
+      <WhatsappFab />
     </>
   );
 }

@@ -176,3 +176,68 @@
     letter-spacing: -0.02em;
   }
 }
+
+/* Reordenamiento con puntero y transiciones de catálogo (modern-web-guidance) */
+.is-dragging-reorder,
+.is-dragging-reorder * {
+  cursor: grabbing !important;
+}
+
+.reorder-handle {
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.reorder-handle:active {
+  cursor: grabbing;
+}
+
+.reorder-list {
+  position: relative;
+}
+
+.reorder-list[data-drop="true"]::before {
+  content: "";
+  position: fixed;
+  pointer-events: none;
+  z-index: 60;
+  left: calc(var(--drop-x, 0px) - 5px);
+  top: calc(var(--drop-y, 0px) - 5px);
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--lime);
+  border: 2.5px solid var(--brand);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.reorder-list[data-drop="true"]::after {
+  content: "";
+  position: fixed;
+  pointer-events: none;
+  z-index: 59;
+  left: var(--drop-x, 0px);
+  top: calc(var(--drop-y, 0px) - 1.5px);
+  width: var(--drop-w, 0px);
+  height: 3px;
+  border-radius: 999px;
+  background: var(--brand);
+}
+
+@media (forced-colors: active) {
+  .reorder-list[data-drop="true"]::before,
+  .reorder-list[data-drop="true"]::after {
+    background: Highlight;
+    border-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

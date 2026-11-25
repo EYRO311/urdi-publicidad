@@ -30,6 +30,9 @@ export type Product = {
   min_qty: number;
   image_path: string | null;
   badge: string | null;
+  season: string | null;
+  season_start: string | null;
+  season_end: string | null;
   sort_order: number;
   option_groups: OptionGroup[];
   volume_tiers: VolumeTier[];
@@ -47,6 +50,7 @@ export type Category = {
 };
 
 export type SelectedOption = {
+  optionId: string;
   group: string;
   option: string;
   price_delta: number;
