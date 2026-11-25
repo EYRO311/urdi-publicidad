@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { MessageCircle, ShoppingBag, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Loader2, ShoppingBag, Trash2 } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -13,39 +14,45 @@ import {
 import { Input } from "@/components/ui/input";
 import { useCart } from "./cart-context";
 import { money } from "@/lib/format";
-import { siteConfig } from "@/lib/config";
-
-function buildSummary(
-  customerName: string,
-  pricedLines: ReturnType<typeof useCart>["pricedLines"],
-  totals: ReturnType<typeof useCart>["totals"]
-) {
-  const greeting = `Hola${customerName ? " " + customerName : ""}, esta es tu cotización de ${siteConfig.name}:`;
-  const items = pricedLines
-    .map(({ line, lineTotal }) => {
-      const opts = line.selectedOptions.map((o) => o.option).join(", ");
-      return `• ${line.productName}${opts ? ` (${opts})` : ""} – ${line.qty} ${line.unit}: ${money(lineTotal)}`;
-    })
-    .join("\n");
-  return `${greeting}\n\n${items}\n\nSubtotal: ${money(totals.subtotal)}\nIVA: ${money(totals.iva)}\nTotal: ${money(totals.total)}`;
-}
+import { createQuote } from "@/app/cotizacion/actions";
 
 export function CartDrawer() {
-  const { pricedLines, removeLine, totals, count } = useCart();
+  const router = useRouter();
+  const { lines, pricedLines, removeLine, clear, totals, count } = useCart();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  const sendWhatsapp = () => {
-    const digits = phone.replace(/\D/g, "");
-    const text = encodeURIComponent(buildSummary(name, pricedLines, totals));
-    const to = digits ? `52${digits}` : "";
-    window.open(`https://wa.me/${to}?text=${text}`, "_blank", "noopener");
-  };
+  const phoneDigits = phone.replace(/\D/g, "");
+  const canSubmit = pricedLines.length > 0 && name.trim().length > 0 && phoneDigits.length === 10;
 
-  const sendMail = () => {
-    const body = encodeURIComponent(buildSummary(name, pricedLines, totals));
-    const subject = encodeURIComponent(`Tu cotización de ${siteConfig.name}`);
-    window.location.href = `mailto:?subject=${subject}&body=${body}`;
+  const handleSubmit = async () => {
+    setError(null);
+    setSubmitting(true);
+    try {
+      const result = await createQuote({
+        customerName: name.trim(),
+        customerPhone: phoneDigits,
+        customerEmail: email.trim() || undefined,
+        lines: lines.map((line) => ({
+          productId: line.productId,
+          qty: line.qty,
+          optionIds: line.selectedOptions.map((o) => o.optionId),
+        })),
+      });
+
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+
+      clear();
+      router.push(`/cotizacion/enviada/${result.token}`);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -53,7 +60,10 @@ export function CartDrawer() {
       <SheetTrigger className="flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-2 text-sm font-semibold whitespace-nowrap">
         <ShoppingBag className="size-4" />
         Mi cotización
-        <span className="grid size-5.5 min-w-5.5 place-items-center rounded-full bg-primary px-1 text-xs text-primary-foreground">
+        <span
+          suppressHydrationWarning
+          className="grid size-5.5 min-w-5.5 place-items-center rounded-full bg-primary px-1 text-xs text-primary-foreground"
+        >
           {count}
         </span>
       </SheetTrigger>
@@ -117,31 +127,31 @@ export function CartDrawer() {
           <div className="flex flex-col gap-2">
             <Input placeholder="Nombre del cliente" value={name} onChange={(e) => setName(e.target.value)} />
             <Input
-              placeholder="WhatsApp (10 dígitos)"
+              placeholder="WhatsApp del cliente (10 dígitos)"
               inputMode="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
             />
+            <Input
+              placeholder="Correo (opcional)"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
           </div>
 
-          <div className="flex gap-2">
-            <button
-              onClick={sendWhatsapp}
-              disabled={pricedLines.length === 0}
-              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#25d366] py-3 font-semibold text-[#0b2a17] disabled:opacity-50"
-            >
-              <MessageCircle className="size-4" /> Enviar por WhatsApp
-            </button>
-            <button
-              onClick={sendMail}
-              disabled={pricedLines.length === 0}
-              className="flex-1 rounded-xl border border-border py-3 font-semibold disabled:opacity-50"
-            >
-              Correo
-            </button>
-          </div>
+          {error && <p className="text-sm text-destructive">{error}</p>}
+
+          <button
+            onClick={handleSubmit}
+            disabled={!canSubmit || submitting}
+            className="flex items-center justify-center gap-2 rounded-xl bg-foreground py-3 font-semibold text-background transition hover:bg-primary hover:text-primary-foreground disabled:opacity-50"
+          >
+            {submitting && <Loader2 className="size-4 animate-spin" />}
+            {submitting ? "Enviando..." : "Enviar cotización"}
+          </button>
           <p className="text-center text-xs text-muted-foreground">
-            En la próxima fase, cada envío quedará con folio y una liga para dar seguimiento.
+            Al enviar recibes un folio y una liga para dar seguimiento, con botón directo a WhatsApp.
           </p>
         </SheetFooter>
       </SheetContent>

@@ -39,6 +39,11 @@ function writeToStorage(lines: CartLine[]) {
 }
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
+  // El carrito vive en localStorage, que no existe en el servidor: este valor
+  // siempre difiere entre el render del servidor y el del cliente. Se lee de
+  // una vez en el lazy initializer (sin efecto) y los consumidores que lo
+  // muestran marcan `suppressHydrationWarning` (p. ej. el contador del
+  // header), que es el escape hatch de React para este caso exacto.
   const [lines, setLines] = useState<CartLine[]>(() =>
     typeof window === "undefined" ? [] : readFromStorage()
   );
