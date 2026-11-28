@@ -175,7 +175,7 @@ export default async function HomePage() {
           </section>
         </div>
       </main>
-      <SiteFooter />
+      <SiteFooter categories={categories} />
       <WhatsappFab />
     </>
   );
