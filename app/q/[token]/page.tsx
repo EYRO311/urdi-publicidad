@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { History } from "lucide-react";
 import { getQuoteByToken, getQuoteEvents, QUOTE_EVENT_LABELS, QUOTE_STATUS_LABELS } from "@/lib/quotes";
+import { getCategories } from "@/lib/catalog";
 import { createServiceClient } from "@/lib/supabase/service";
 import { SiteHeader } from "@/components/cotizador/site-header";
 import { SiteFooter } from "@/components/cotizador/site-footer";
@@ -20,7 +21,7 @@ export default async function PublicQuotePage({
   params: Promise<{ token: string }>;
 }) {
   const { token } = await params;
-  const quote = await getQuoteByToken(token);
+  const [quote, categories] = await Promise.all([getQuoteByToken(token), getCategories()]);
 
   if (!quote) notFound();
 
@@ -96,7 +97,7 @@ export default async function PublicQuotePage({
           </ul>
         </div>
       </main>
-      <SiteFooter />
+      <SiteFooter categories={categories} />
       <WhatsappFab />
     </>
   );
