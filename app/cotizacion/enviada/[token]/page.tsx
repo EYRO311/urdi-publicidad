@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckCircle2, MessageCircle } from "lucide-react";
 import { getQuoteByToken } from "@/lib/quotes";
-import { getCategories } from "@/lib/catalog";
 import { SiteHeader } from "@/components/cotizador/site-header";
 import { SiteFooter } from "@/components/cotizador/site-footer";
 import { contact, siteConfig } from "@/lib/config";
@@ -14,7 +13,7 @@ export default async function QuoteSentPage({
   params: Promise<{ token: string }>;
 }) {
   const { token } = await params;
-  const [quote, categories] = await Promise.all([getQuoteByToken(token), getCategories()]);
+  const quote = await getQuoteByToken(token);
 
   if (!quote) notFound();
 
@@ -89,7 +88,7 @@ export default async function QuoteSentPage({
           Un asesor de {siteConfig.name} te contactará para confirmar diseño y tiempos de entrega.
         </p>
       </main>
-      <SiteFooter categories={categories} />
+      <SiteFooter />
     </>
   );
 }

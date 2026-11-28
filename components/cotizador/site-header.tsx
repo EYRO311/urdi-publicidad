@@ -5,17 +5,23 @@ import { siteConfig } from "@/lib/config";
 export function SiteHeader() {
   return (
     <>
-      <div className="bg-deep px-4 py-2 text-center text-[13px] text-deep-foreground">
-        {siteConfig.promoText.split("gratis").map((part, i, arr) =>
-          i < arr.length - 1 ? (
-            <span key={i}>
-              {part}
-              <b className="text-lime">gratis</b>
+      <div className="marquee bg-deep py-2 text-[13px] text-deep-foreground">
+        <div className="marquee-track">
+          {[0, 1].map((copy) => (
+            <span key={copy} className="marquee-item" aria-hidden={copy === 1}>
+              {siteConfig.promoText.split("gratis").map((part, i, arr) =>
+                i < arr.length - 1 ? (
+                  <span key={i}>
+                    {part}
+                    <b className="text-lime">gratis</b>
+                  </span>
+                ) : (
+                  <span key={i}>{part}</span>
+                )
+              )}
             </span>
-          ) : (
-            <span key={i}>{part}</span>
-          )
-        )}
+          ))}
+        </div>
       </div>
       <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-md">
         <div className="mx-auto flex h-[66px] max-w-6xl items-center justify-between gap-4 px-4">
