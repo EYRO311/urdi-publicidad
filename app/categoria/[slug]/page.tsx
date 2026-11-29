@@ -73,7 +73,7 @@ export default async function CategoryPage({
           initialSeason={temporada}
         />
       </main>
-      <SiteFooter categories={categories} />
+      <SiteFooter />
       <WhatsappFab />
     </>
   );

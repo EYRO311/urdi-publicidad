@@ -9,13 +9,29 @@ export const siteConfig = {
   tagline: "Tu marca en todo. Cotiza en minutos.",
   description:
     "Sellos, pulseras, cintas, botones, bordados y reconocimientos personalizados. Elige opciones, ve el precio al momento y recibe tu propuesta por WhatsApp o correo.",
+  // Texto pedido por el dueño (27 nov 2026) específicamente para el pie de página.
+  footerDescription:
+    "Fabricamos artículos publicitarios y personalizados: sellos, stickers, bordados, lanyards, reconocimientos, grabados láser, pulseras. ¡Calidad y creatividad para destacar tu marca!",
   promoText: "Diseño gratis en tu primer pedido · Te enviamos una prueba digital antes de producir",
 };
+
+// Columna "Explora" del pie de página (pedido del dueño, 27 nov 2026).
+// Lanyard aún no tiene categoría propia en el catálogo (ver memoria
+// "Catálogo real de Urdi": pendiente de resolver precio "bajo
+// cotización"), así que por ahora enlaza a la sección de categorías.
+export const footerExplore = [
+  { label: "Sticker", href: "/categoria/stickers" },
+  { label: "Lanyard", href: "/#categorias" },
+  { label: "Pulsera Tyvek", href: "/categoria/pulseras" },
+  { label: "Bordados", href: "/categoria/bordados" },
+  { label: "Categorías", href: "/#categorias" },
+];
 
 export const contact = {
   whatsapp: process.env.NEXT_PUBLIC_BUSINESS_WHATSAPP ?? "5544780372",
   phone: "55 5519 2497",
   email: "fer0207@hotmail.com",
+  emails: ["fer0207@hotmail.com", "urdi-digitaluv@hotmail.com"],
   location: "Ciudad de México",
   schedule: "Lun a sáb, 10:00 a 19:00",
   mapsUrl: "https://maps.google.com/?q=Ciudad+de+M%C3%A9xico",
