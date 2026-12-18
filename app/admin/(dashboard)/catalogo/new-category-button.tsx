@@ -61,7 +61,7 @@ export function NewCategoryButton() {
         render={
           <button
             type="button"
-            className="inline-flex shrink-0 items-center gap-2 rounded-2xl bg-lime px-4 py-2.5 text-sm font-bold text-[#12291c] shadow-sm transition hover:brightness-95 active:translate-y-px"
+            className="inline-flex shrink-0 items-center gap-2 rounded-2xl bg-lime px-4.5 py-3 text-sm font-extrabold text-[#0f2419] shadow-sm transition hover:-translate-y-0.5 hover:brightness-95 active:translate-y-0"
           />
         }
       >
@@ -69,8 +69,8 @@ export function NewCategoryButton() {
       </SheetTrigger>
       <SheetContent className="w-full sm:max-w-md">
         <form action={handleSubmit} className="flex h-full flex-col">
-          <SheetHeader className="border-b border-border bg-soft/45 pb-4">
-            <span className="w-fit rounded-full bg-lime px-2.5 py-0.5 text-[11px] font-bold text-[#12291c]">
+          <SheetHeader className="border-b border-border bg-soft/50 pb-4">
+            <span className="w-fit rounded-full bg-cyan-soft px-2.5 py-0.5 text-[11px] font-bold text-cyan-foreground">
               Catálogo Urdi
             </span>
             <SheetTitle className="font-heading text-xl font-extrabold">Nueva categoría</SheetTitle>
@@ -126,12 +126,12 @@ export function NewCategoryButton() {
                     <button
                       key={item.key}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => setSelectedIcon(item.key)}
-                      className={`flex flex-col items-center gap-1 rounded-xl border p-2 text-xs font-medium transition ${
-                        active
-                          ? "border-primary bg-soft text-accent-foreground ring-2 ring-primary/30"
-                          : "border-border bg-card text-muted-foreground hover:border-primary/40"
-                      }`}
+                      className={`flex flex-col items-center gap-1 rounded-xl border-2 p-2 text-xs font-bold transition active:scale-[0.97] ${active
+                        ? "border-brand bg-brand text-brand-foreground shadow-xs"
+                        : "border-border bg-card text-muted-foreground hover:border-cyan/60 hover:bg-cyan-soft/45 hover:text-foreground"
+                        }`}
                     >
                       <CategoryIcon name={item.key} className="size-4" />
                       <span className="truncate">{item.label}</span>
@@ -142,7 +142,7 @@ export function NewCategoryButton() {
             </div>
 
             {error && (
-              <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              <p className="rounded-xl border border-coral/35 bg-coral-soft px-3 py-2 text-sm font-medium text-coral-foreground">
                 {error}
               </p>
             )}
@@ -152,7 +152,7 @@ export function NewCategoryButton() {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-primary px-4 font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 disabled:opacity-50"
+              className="inline-flex h-11 w-full items-center justify-center rounded-2xl bg-brand px-4 font-bold text-brand-foreground shadow-sm shadow-brand/25 transition hover:bg-brand/90 active:scale-[0.98] disabled:opacity-50"
             >
               {saving ? "Creando..." : "Crear categoría"}
             </button>

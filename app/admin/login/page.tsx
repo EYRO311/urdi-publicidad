@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Lock } from "lucide-react";
@@ -40,13 +41,17 @@ export default function AdminLoginPage() {
       </div>
 
       <main className="flex flex-1 flex-col items-center justify-center px-4 py-12">
-        <div className="w-full max-w-sm overflow-hidden rounded-[24px] border border-border bg-card shadow-lg">
+        <div className="w-full max-w-sm overflow-hidden rounded-[26px] border border-border bg-card shadow-lg">
           <div className="bg-deep px-6 py-6 text-deep-foreground">
-            <div className="mb-3 flex items-center gap-2.5 font-heading text-2xl font-extrabold">
-              <span className="inline-block size-7 -rotate-8 rounded-[9px] bg-primary shadow-[4px_4px_0_var(--lime)]" />
-              {siteConfig.name}
-            </div>
-            <h1 className="font-heading text-xl font-bold">Panel de catálogo</h1>
+            <Image
+              src="/logo-urdi.png"
+              alt={`${siteConfig.name} Publicidad`}
+              width={140}
+              height={78}
+              priority
+              className="mb-3 h-12 w-auto object-contain"
+            />
+            <h1 className="font-heading text-xl font-extrabold">Panel administrativo</h1>
             <p className="mt-1 text-sm text-deep-foreground/75">
               Inicia sesión con tu correo de administrador o empleado.
             </p>
@@ -85,7 +90,7 @@ export default function AdminLoginPage() {
             </div>
 
             {error && (
-              <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              <p className="rounded-xl border border-coral/35 bg-coral-soft px-3 py-2 text-sm font-medium text-coral-foreground">
                 {error}
               </p>
             )}
@@ -93,7 +98,7 @@ export default function AdminLoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="mt-1 inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 font-semibold text-primary-foreground shadow-md shadow-primary/25 transition hover:bg-primary/90 disabled:opacity-50"
+              className="mt-1 inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-brand px-4 font-bold text-brand-foreground shadow-md shadow-brand/25 transition hover:bg-brand/90 hover:shadow-lg active:scale-[0.98] disabled:opacity-50"
             >
               <Lock className="size-4" />
               {loading ? "Entrando..." : "Entrar al panel"}
@@ -103,7 +108,7 @@ export default function AdminLoginPage() {
 
         <Link
           href="/"
-          className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-accent-foreground hover:underline"
+          className="mt-6 inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm font-bold text-accent-foreground transition hover:border-brand hover:bg-soft"
         >
           <ArrowLeft className="size-4" /> Volver al cotizador público
         </Link>

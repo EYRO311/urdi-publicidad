@@ -1,10 +1,12 @@
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
+import Image from "next/image";
 import Link from "next/link";
-import { ExternalLink, LayoutGrid, LogOut, NotebookText } from "lucide-react";
+import { ExternalLink, LogOut } from "lucide-react";
 import { getCurrentProfile } from "@/lib/auth";
 import { siteConfig } from "@/lib/config";
 import { signOut } from "@/app/admin/actions";
+import { AdminNav } from "./admin-nav";
 
 export default async function AdminDashboardLayout({
   children,
@@ -32,44 +34,35 @@ export default async function AdminDashboardLayout({
           </span>
           <Link
             href="/"
-            className="inline-flex items-center gap-1 font-semibold text-lime transition hover:underline"
+            className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-0.5 font-semibold text-lime transition hover:bg-white/18"
           >
             Ver tienda <ExternalLink className="size-3.5" />
           </Link>
         </div>
       </div>
 
-      {/* Header sticky con el isotipo y tipografía de Urdi */}
-      <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-md">
-        <div className="mx-auto flex h-[66px] max-w-5xl items-center justify-between gap-4 px-4">
-          <div className="flex items-center gap-5">
+      {/* Header sticky con el logo oficial de Urdi */}
+      <header className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur-md">
+        <div className="mx-auto flex h-[68px] max-w-5xl items-center justify-between gap-4 px-4">
+          <div className="flex items-center gap-4 sm:gap-5">
             <Link
               href="/admin/catalogo"
-              className="flex items-center gap-2.5 font-heading text-[21px] font-extrabold"
+              className="flex shrink-0 items-center gap-2 transition hover:opacity-90"
             >
-              <span className="inline-block size-7 -rotate-8 rounded-[9px] bg-primary shadow-[4px_4px_0_var(--lime)]" />
-              <span>{siteConfig.name}</span>
-              <span className="hidden rounded-full bg-soft px-2.5 py-0.5 font-sans text-[11px] font-bold tracking-wide text-accent-foreground uppercase sm:inline-flex">
+              <Image
+                src="/logo-urdi.png"
+                alt={`${siteConfig.name} Publicidad`}
+                width={104}
+                height={58}
+                priority
+                className="h-9.5 w-auto object-contain"
+              />
+              <span className="hidden rounded-full border border-cyan/30 bg-cyan-soft px-2.5 py-0.5 font-sans text-[11px] font-bold tracking-wide text-cyan-foreground uppercase sm:inline-flex">
                 Panel
               </span>
             </Link>
 
-            <nav className="flex items-center gap-1.5 text-sm font-semibold">
-              <Link
-                href="/admin/catalogo"
-                className="inline-flex items-center gap-1.5 rounded-full bg-soft px-3.5 py-1.5 text-accent-foreground transition hover:bg-primary/15"
-              >
-                <LayoutGrid className="size-4 text-primary" />
-                Catálogo
-              </Link>
-              <Link
-                href="/admin/cotizaciones"
-                className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-muted-foreground transition hover:bg-soft hover:text-accent-foreground"
-              >
-                <NotebookText className="size-4" />
-                Cotizaciones
-              </Link>
-            </nav>
+            <AdminNav />
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -85,7 +78,7 @@ export default async function AdminDashboardLayout({
             <form action={signOut}>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-semibold text-muted-foreground transition hover:border-primary/40 hover:text-foreground"
+                className="inline-flex items-center gap-1.5 rounded-full border-2 border-border bg-card px-3.5 py-1.5 text-xs font-bold text-muted-foreground transition hover:border-coral/50 hover:bg-coral-soft hover:text-coral-foreground active:scale-[0.98]"
               >
                 <LogOut className="size-3.5" />
                 Salir

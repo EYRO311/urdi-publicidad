@@ -16,48 +16,42 @@ export const SEASON_PRESETS: readonly SeasonPreset[] = [
     label: "San Valentín",
     shortLabel: "San Valentín",
     icon: "heart",
-    pillClass:
-      "bg-rose-100 text-rose-900 border-rose-200 dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-800/60",
+    pillClass: "bg-coral-soft text-coral-foreground border-coral/35",
   },
   {
     key: "primavera-verano",
     label: "Primavera / Verano",
     shortLabel: "Primavera-Verano",
     icon: "sun",
-    pillClass:
-      "bg-lime/45 text-[#12291c] border-lime dark:bg-lime/25 dark:text-lime dark:border-lime/40",
+    pillClass: "bg-lime/45 text-[#0f2419] border-lime dark:bg-lime/25 dark:text-lime dark:border-lime/40",
   },
   {
     key: "dia-madres",
     label: "Día de las Madres",
     shortLabel: "Día de Madres",
     icon: "flower-2",
-    pillClass:
-      "bg-fuchsia-100 text-fuchsia-900 border-fuchsia-200 dark:bg-fuchsia-950/60 dark:text-fuchsia-200 dark:border-fuchsia-800/60",
+    pillClass: "bg-coral-soft text-coral-foreground border-coral/35",
   },
   {
     key: "graduaciones",
     label: "Graduaciones",
     shortLabel: "Graduaciones",
     icon: "graduation-cap",
-    pillClass:
-      "bg-emerald-100 text-emerald-950 border-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-200 dark:border-emerald-800/60",
+    pillClass: "bg-deep text-lime border-deep dark:border-lime/35",
   },
   {
     key: "regreso-clases",
     label: "Regreso a clases",
     shortLabel: "Regreso a clases",
     icon: "backpack",
-    pillClass:
-      "bg-teal-100 text-teal-950 border-teal-200 dark:bg-teal-950/70 dark:text-teal-200 dark:border-teal-800/60",
+    pillClass: "bg-cyan-soft text-cyan-foreground border-cyan/35",
   },
   {
     key: "fiestas-patrias",
     label: "Fiestas Patrias",
     shortLabel: "Fiestas Patrias",
     icon: "flag",
-    pillClass:
-      "bg-primary/15 text-accent-foreground border-primary/30 dark:bg-primary/20 dark:text-accent-foreground dark:border-primary/40",
+    pillClass: "bg-soft text-accent-foreground border-primary/35",
   },
   {
     key: "dia-muertos",
@@ -72,16 +66,14 @@ export const SEASON_PRESETS: readonly SeasonPreset[] = [
     label: "Navidad / Fin de año",
     shortLabel: "Navidad",
     icon: "snowflake",
-    pillClass:
-      "bg-deep text-lime border-deep dark:bg-deep dark:text-lime dark:border-lime/30",
+    pillClass: "bg-cyan-soft text-cyan-foreground border-cyan/40",
   },
   {
     key: "otono-invierno",
     label: "Otoño / Invierno",
     shortLabel: "Otoño-Invierno",
     icon: "leaf",
-    pillClass:
-      "bg-orange-100 text-orange-950 border-orange-200 dark:bg-orange-950/60 dark:text-orange-200 dark:border-orange-800/60",
+    pillClass: "bg-soft text-accent-foreground border-primary/30",
   },
 ] as const;
 

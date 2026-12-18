@@ -23,12 +23,13 @@ export function StatusSelect({ quoteId, status }: { quoteId: string; status: Quo
   };
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1.5">
       <select
         value={status}
         disabled={isPending}
         onChange={(e) => handleChange(e.target.value)}
-        className="rounded-xl border border-border bg-background px-3 py-2 text-sm font-semibold disabled:opacity-60"
+        aria-label="Estado de la cotización"
+        className="urdi-select h-10 w-full rounded-xl border-2 border-border bg-background px-3 text-sm font-bold text-foreground transition outline-none focus:border-brand focus:ring-3 focus:ring-brand/20 disabled:opacity-60"
       >
         {QUOTE_STATUSES.map((s) => (
           <option key={s} value={s}>
@@ -36,7 +37,11 @@ export function StatusSelect({ quoteId, status }: { quoteId: string; status: Quo
           </option>
         ))}
       </select>
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      {error && (
+        <p className="rounded-lg bg-coral-soft px-2.5 py-1 text-xs font-medium text-coral-foreground">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

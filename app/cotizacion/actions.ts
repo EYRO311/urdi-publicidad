@@ -2,13 +2,40 @@
 
 import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase/service";
-import { priceLine, quoteTotals, PricingValidationError } from "@/lib/pricing";
+import { buildQuoteFromLines } from "@/lib/quotes-write";
 import { sendQuoteEmail } from "@/lib/email";
+import { QUOTE_DESIGNS_BUCKET, customDesignUrl } from "@/lib/storage";
+import { formatCustomizationSummary, hasCustomizationContent } from "@/lib/customization";
+
+const customizationSchema = z
+  .object({
+    text: z.string().trim().max(120).optional(),
+    subtext: z.string().trim().max(120).optional(),
+    fontId: z.string().trim().max(40).optional(),
+    fontLabel: z.string().trim().max(40).optional(),
+    colorHex: z.string().trim().max(24).optional(),
+    colorName: z.string().trim().max(40).optional(),
+    baseColorHex: z.string().trim().max(24).optional(),
+    baseColorName: z.string().trim().max(40).optional(),
+    logoPath: z
+      .string()
+      .trim()
+      .max(240)
+      .refine((v) => !v || /^designs\/[a-zA-Z0-9._-]+$/.test(v), {
+        message: "Ruta de diseño inválida.",
+      })
+      .optional(),
+    logoName: z.string().trim().max(120).optional(),
+    notes: z.string().trim().max(400).optional(),
+  })
+  .optional()
+  .nullable();
 
 const lineSchema = z.object({
   productId: z.string().uuid(),
   qty: z.coerce.number().int().min(1, "La cantidad debe ser al menos 1."),
   optionIds: z.array(z.string().uuid()).default([]),
+  customization: customizationSchema,
 });
 
 const createQuoteSchema = z.object({
@@ -31,33 +58,69 @@ export type CreateQuoteResult =
   | { ok: true; folio: string; token: string }
   | { ok: false; error: string };
 
-type ProductRow = {
-  id: string;
-  name: string;
-  base_price: number;
-  unit: string;
-  min_qty: number;
-  active: boolean;
-  categories: { name: string } | null;
-  option_groups: Array<{
-    id: string;
-    name: string;
-    options: Array<{ id: string; name: string; price_delta: number; active: boolean }> | null;
-  }> | null;
-  volume_tiers: Array<{ min_qty: number; discount_pct: number }> | null;
-};
+const ALLOWED_DESIGN_TYPES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/svg+xml",
+]);
 
-type PreparedLine = {
-  product_id: string;
-  product_name: string;
-  category_name: string;
-  options: Array<{ group: string; option: string; price_delta: number }>;
-  qty: number;
-  unit: string;
-  unit_price: number;
-  discount_pct: number;
-  line_total: number;
-};
+export type UploadCustomDesignResult =
+  | { ok: true; path: string; url: string; name: string }
+  | { ok: false; error: string };
+
+/**
+ * Sube un logo o arte enviado por un cliente desde el personalizador al bucket
+ * público `quote-designs` usando `service_role` con validación estricta de tipo y peso.
+ */
+export async function uploadCustomDesign(formData: FormData): Promise<UploadCustomDesignResult> {
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) {
+    return { ok: false, error: "Selecciona una imagen de tu logo o diseño." };
+  }
+  if (!ALLOWED_DESIGN_TYPES.has(file.type)) {
+    return { ok: false, error: "Formato no permitido. Usa PNG, JPG, WEBP o SVG." };
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    return { ok: false, error: "El archivo debe pesar menos de 5 MB." };
+  }
+
+  const extMap: Record<string, string> = {
+    "image/png": "png",
+    "image/jpeg": "jpg",
+    "image/webp": "webp",
+    "image/svg+xml": "svg",
+  };
+  const ext = extMap[file.type] ?? "png";
+  const uniqueId = crypto.randomUUID();
+  const path = `designs/${Date.now()}-${uniqueId}.${ext}`;
+
+  const supabase = createServiceClient();
+
+  let { error: uploadError } = await supabase.storage
+    .from(QUOTE_DESIGNS_BUCKET)
+    .upload(path, file, { contentType: file.type, upsert: false });
+
+  // Si aún no se corrió la migración 0007, intentamos crear el bucket una sola vez.
+  if (uploadError && /not found|bucket/i.test(uploadError.message)) {
+    await supabase.storage.createBucket(QUOTE_DESIGNS_BUCKET, { public: true });
+    const retry = await supabase.storage
+      .from(QUOTE_DESIGNS_BUCKET)
+      .upload(path, file, { contentType: file.type, upsert: false });
+    uploadError = retry.error;
+  }
+
+  if (uploadError) {
+    return { ok: false, error: "No se pudo subir el archivo. Intenta de nuevo." };
+  }
+
+  const url = customDesignUrl(path);
+  if (!url) {
+    return { ok: false, error: "No se pudo generar el enlace de la imagen." };
+  }
+
+  return { ok: true, path, url, name: file.name.slice(0, 120) };
+}
 
 /**
  * Crea una cotización recalculando precios en el servidor (CLAUDE.md §5): no
@@ -73,85 +136,19 @@ export async function createQuote(input: CreateQuoteInput): Promise<CreateQuoteR
 
   const supabase = createServiceClient();
 
-  const { data: generalTiersRows, error: tiersError } = await supabase
-    .from("volume_tiers")
-    .select("min_qty, discount_pct")
-    .is("product_id", null);
-  if (tiersError) {
-    return { ok: false, error: "No se pudieron cargar las escalas de descuento." };
+  const built = await buildQuoteFromLines(
+    data.lines.map((l) => ({
+      productId: l.productId,
+      qty: l.qty,
+      optionIds: l.optionIds,
+      customization: hasCustomizationContent(l.customization) ? l.customization : null,
+    })),
+    supabase
+  );
+  if (!built.ok) {
+    return { ok: false, error: built.error };
   }
-  const generalTiers = (generalTiersRows ?? []).map((t) => ({
-    min_qty: t.min_qty,
-    discount_pct: Number(t.discount_pct),
-  }));
-
-  const preparedLines: PreparedLine[] = [];
-
-  for (const line of data.lines) {
-    const { data: productData, error: productError } = await supabase
-      .from("products")
-      .select(
-        "id, name, base_price, unit, min_qty, active, categories(name), option_groups(id, name, options(id, name, price_delta, active)), volume_tiers(min_qty, discount_pct)"
-      )
-      .eq("id", line.productId)
-      .single();
-
-    const product = productData as unknown as ProductRow | null;
-
-    if (productError || !product || !product.active) {
-      return { ok: false, error: "Uno de los productos de tu cotización ya no está disponible." };
-    }
-
-    try {
-      const allOptions = (product.option_groups ?? []).flatMap((group) =>
-        (group.options ?? []).map((option) => ({ ...option, groupName: group.name }))
-      );
-      const selected = line.optionIds.map((optionId) => {
-        const opt = allOptions.find((o) => o.id === optionId && o.active);
-        if (!opt) {
-          throw new PricingValidationError(
-            "Una de las opciones elegidas ya no está disponible. Vuelve a armar tu cotización."
-          );
-        }
-        return opt;
-      });
-
-      const priced = priceLine({
-        basePrice: Number(product.base_price),
-        minQty: product.min_qty,
-        qty: line.qty,
-        selectedOptions: selected.map((o) => ({ price_delta: Number(o.price_delta) })),
-        productTiers: (product.volume_tiers ?? []).map((t) => ({
-          min_qty: t.min_qty,
-          discount_pct: Number(t.discount_pct),
-        })),
-        generalTiers,
-      });
-
-      preparedLines.push({
-        product_id: product.id,
-        product_name: product.name,
-        category_name: product.categories?.name ?? "",
-        options: selected.map((o) => ({
-          group: o.groupName,
-          option: o.name,
-          price_delta: Number(o.price_delta),
-        })),
-        qty: line.qty,
-        unit: product.unit,
-        unit_price: priced.unitPrice,
-        discount_pct: priced.discountPct,
-        line_total: priced.lineTotal,
-      });
-    } catch (err) {
-      if (err instanceof PricingValidationError) {
-        return { ok: false, error: `${product.name}: ${err.message}` };
-      }
-      throw err;
-    }
-  }
-
-  const totals = quoteTotals(preparedLines.map((l) => l.line_total));
+  const { lines: preparedLines, totals } = built;
 
   const { data: quote, error: quoteError } = await supabase
     .from("quotes")
@@ -170,13 +167,14 @@ export async function createQuote(input: CreateQuoteInput): Promise<CreateQuoteR
     return { ok: false, error: "No se pudo guardar tu cotización. Intenta de nuevo." };
   }
 
-  const { error: itemsError } = await supabase.from("quote_items").insert(
+  let { error: itemsError } = await supabase.from("quote_items").insert(
     preparedLines.map((l) => ({
       quote_id: quote.id,
       product_id: l.product_id,
       product_name: l.product_name,
       category_name: l.category_name,
       options: l.options,
+      customization: l.customization,
       qty: l.qty,
       unit: l.unit,
       unit_price: l.unit_price,
@@ -184,6 +182,36 @@ export async function createQuote(input: CreateQuoteInput): Promise<CreateQuoteR
       line_total: l.line_total,
     }))
   );
+
+  // Respaldo seguro si la migración 0007 todavía no se ha ejecutado en Supabase.
+  if (itemsError && (itemsError.code === "42703" || itemsError.message.includes("customization"))) {
+    const fallback = await supabase.from("quote_items").insert(
+      preparedLines.map((l) => ({
+        quote_id: quote.id,
+        product_id: l.product_id,
+        product_name: l.product_name,
+        category_name: l.category_name,
+        options: l.options,
+        qty: l.qty,
+        unit: l.unit,
+        unit_price: l.unit_price,
+        discount_pct: l.discount_pct,
+        line_total: l.line_total,
+      }))
+    );
+    itemsError = fallback.error;
+
+    const customNotes = preparedLines
+      .map((l) => {
+        const s = formatCustomizationSummary(l.customization);
+        return s ? `${l.product_name}: ${s}` : null;
+      })
+      .filter(Boolean)
+      .join("\n");
+    if (customNotes) {
+      await supabase.from("quotes").update({ notes: customNotes }).eq("id", quote.id);
+    }
+  }
 
   if (itemsError) {
     return { ok: false, error: "No se pudieron guardar las partidas de tu cotización." };
@@ -197,13 +225,18 @@ export async function createQuote(input: CreateQuoteInput): Promise<CreateQuoteR
       customerName: data.customerName,
       folio: quote.folio,
       token: quote.public_token,
-      items: preparedLines.map((l) => ({
-        productName: l.product_name,
-        optionsLabel: l.options.map((o) => o.option).join(", "),
-        qty: l.qty,
-        unit: l.unit,
-        lineTotal: l.line_total,
-      })),
+      items: preparedLines.map((l) => {
+        const optLabels = l.options.map((o) => o.option);
+        const customSummary = formatCustomizationSummary(l.customization);
+        if (customSummary) optLabels.push(customSummary);
+        return {
+          productName: l.product_name,
+          optionsLabel: optLabels.join(" · "),
+          qty: l.qty,
+          unit: l.unit,
+          lineTotal: l.line_total,
+        };
+      }),
       subtotal: totals.subtotal,
       iva: totals.iva,
       total: totals.total,

@@ -53,28 +53,45 @@ Convenciones:
 
 ## 3. Alcance
 
+> **Ampliación de alcance (29 nov 2026):** el dueño/desarrollador pidió explícitamente pagos
+> (Mercado Pago + registro manual), seguimiento del pedido por etapas de producción y descarga
+> de la cotización en PDF — puntos que esta sección marcaba como "fuera de alcance, fase 2". Se
+> autorizó ampliar el alcance de v1 para incluirlos; el resto de la lista de "fuera de alcance"
+> sigue vigente.
+
 ### Incluido (versión 1)
 
 - Sitio público: portada, categorías, productos con opciones y cantidad, cotización lateral (carrito), envío de la cotización.
 - Tres tipos de precio combinables: fijo por pieza, variantes que suman al precio y descuento por volumen.
 - Cotización guardada con folio y liga pública única con su historial de estados.
+- Seguimiento del pedido por etapas de producción, visible para el cliente en `/q/[token]`:
+  `nueva → enviada → aceptada → en_produccion → lista_para_entregar → entregada` (`rechazada` es
+  una rama aparte desde `nueva`/`enviada`).
+- Pago de la cotización una vez `aceptada`: en línea con Mercado Pago (Checkout Pro) o registro
+  manual desde el panel (efectivo, transferencia, terminal). Ver `lib/mercadopago.ts` y
+  `app/api/mercadopago/webhook/route.ts`.
+- Consulta de cotizaciones por correo en `/mis-cotizaciones` (liga firmada de un solo uso, 15
+  min, enviada por Resend), además de la liga pública por token.
+- Descarga de la cotización en PDF desde `/q/[token]/pdf` (botón "Descargar PDF" en la liga
+  pública y en el detalle de admin), generado en el servidor con `@react-pdf/renderer` (sin
+  navegador headless).
 - WhatsApp: botón `wa.me` con el folio prellenado y respuesta automática con la liga (sección 6).
 - Correo con la propuesta (plantilla con el logo).
-- Panel de empleado: lista, búsqueda, filtros, detalle y cambio de estado.
-- Panel de administración: CRUD de categorías, productos, opciones, escalas de volumen y empleados.
+- Panel de empleado: lista, búsqueda, filtros, detalle, cambio de estado y registro de pago.
+- Panel de administración: CRUD de categorías, productos, opciones, escalas de volumen y
+  empleados; además, "Crear propuesta" (`/admin/cotizaciones/nueva`) para armar una cotización
+  en nombre de un cliente que acude al local, con el mismo catálogo visual del sitio público.
 - Puesta en línea en Vercel con dominio del cliente.
 
 ### Fuera de alcance (fase 2, NO construir)
 
-- Mercado Pago o cualquier pago en línea.
 - Plantillas de WhatsApp para avisos con la ventana de 24 h cerrada (cuestan dinero por mensaje).
-- Descarga de la cotización en PDF.
-- Seguimiento del pedido por etapas de producción.
 - Paquetes de precio fijo (kits).
 - Galería de pedidos de clientes.
 - Reportes, estadísticas o permisos distintos por empleado.
+- Pagos parciales/abonos o conciliación contable más allá de "pagado/pendiente" por cotización.
 
-El prototipo HTML incluye paquetes, seguimiento y galería. **Esas secciones no se implementan**; quedan fuera del sitio.
+El prototipo HTML incluye paquetes y galería. **Esas secciones no se implementan**; quedan fuera del sitio.
 
 ---
 
@@ -85,7 +102,12 @@ Crea esto como migración inicial. Ajusta tipos o índices si lo ves necesario, 
 ```sql
 -- Roles del panel
 create type user_role as enum ('admin', 'empleado');
-create type quote_status as enum ('nueva', 'enviada', 'aceptada', 'rechazada');
+create type quote_status as enum (
+  'nueva', 'enviada', 'aceptada', 'rechazada',
+  'en_produccion', 'lista_para_entregar', 'entregada' -- ampliación 29 nov 2026
+);
+create type payment_method as enum ('efectivo', 'transferencia', 'terminal', 'mercado_pago');
+create type payment_status as enum ('pendiente', 'aprobado', 'rechazado');
 
 create table profiles (
   id uuid primary key references auth.users(id) on delete cascade,
@@ -160,6 +182,7 @@ create table quotes (
   customer_phone text not null,           -- 10 dígitos, sin lada de país
   customer_email text,
   status quote_status not null default 'nueva',
+  payment_status payment_status not null default 'pendiente',
   subtotal numeric(12,2) not null,
   iva numeric(12,2) not null,
   total numeric(12,2) not null,
@@ -194,6 +217,21 @@ create table quote_events (
   created_at timestamptz not null default now()
 );
 
+-- Pagos (ampliación 29 nov 2026): uno o más intentos/registros por cotización
+create table quote_payments (
+  id uuid primary key default gen_random_uuid(),
+  quote_id uuid not null references quotes(id) on delete cascade,
+  method payment_method not null,
+  status payment_status not null default 'pendiente',
+  amount numeric(12,2) not null check (amount >= 0),
+  mp_payment_id text,                     -- id de pago de Mercado Pago (único si no es null)
+  mp_preference_id text,
+  reference text,                         -- folio de transferencia, nota del empleado, etc.
+  raw_payload jsonb,                      -- respuesta cruda del webhook de Mercado Pago
+  recorded_by uuid references profiles(id), -- null si vino del webhook, no de un empleado
+  created_at timestamptz not null default now()
+);
+
 create table wa_messages (
   id uuid primary key default gen_random_uuid(),
   quote_id uuid references quotes(id) on delete set null,
@@ -213,9 +251,13 @@ create table wa_messages (
 - **Público (anon):** solo `select` de `categories`, `products`, `option_groups`, `options` y `volume_tiers` con `active = true`. No puede leer `quotes` directamente.
 - **Crear cotización:** por Server Action con `service_role`, después de validar con Zod y recalcular precios.
 - **Liga pública `/q/[token]`:** se lee en el servidor con `service_role` filtrando por `public_token`. Nunca expongas el folio consecutivo como identificador de la liga.
-- **Empleado:** lee y actualiza `quotes`, `quote_items`, `quote_events`.
+- **Empleado:** lee y actualiza `quotes`, `quote_items`, `quote_events`, `quote_payments`.
 - **Admin:** todo lo del empleado más escritura en catálogo y `profiles`.
 - Helper SQL `is_admin()` / `is_staff()` basado en `profiles.role`.
+- **Pagos:** el webhook de Mercado Pago y la creación de preferencias usan `service_role`
+  (igual que crear una cotización), nunca la `anon key`. `/mis-cotizaciones` también lee con
+  `service_role` después de verificar el token firmado (HMAC, `EMAIL_LOOKUP_SECRET`), nunca
+  expone un endpoint de búsqueda libre por correo.
 
 ---
 
@@ -299,6 +341,30 @@ Al crear la cotización, si el cliente dio correo, envía con Resend la propuest
 
 ---
 
+## 6B. Pagos (ampliación 29 nov 2026)
+
+El botón de pago solo aparece cuando la cotización ya está `aceptada` (o en una etapa
+posterior) y `payment_status = pendiente`.
+
+- **Mercado Pago (Checkout Pro):** `lib/mercadopago.ts` crea una preferencia (monto = `total`,
+  `external_reference = quote.id`) y redirige al `init_point` que regresa la API. El negocio
+  todavía no tiene cuenta de Mercado Pago en producción, así que se trabaja con credenciales de
+  prueba (sandbox); si `MERCADOPAGO_ACCESS_TOKEN` no está configurado, el botón simplemente no
+  se muestra (no hace falta un interruptor de modo como el de WhatsApp).
+- **Webhook `app/api/mercadopago/webhook/route.ts`:** valida la firma `x-signature` (HMAC-SHA256
+  con `MERCADOPAGO_WEBHOOK_SECRET` sobre el manifiesto `id:...;request-id:...;ts:...;`, igual de
+  estricto que la validación del webhook de WhatsApp) antes de procesar cualquier notificación.
+  Si el pago queda `approved`, marca `quotes.payment_status = 'aprobado'` y registra el
+  `quote_event` `pago_registrado`.
+- **Registro manual:** desde el detalle de la cotización en el panel, un empleado puede
+  registrar un pago en efectivo, transferencia o terminal física. Queda como `aprobado` de
+  inmediato (el empleado ya lo verificó en persona).
+- Pasos pendientes del negocio (documentar en el README, no automatizar): crear cuenta de
+  Mercado Pago, obtener Access Token y Public Key de producción, y configurar la URL del
+  webhook en su panel de desarrolladores.
+
+---
+
 ## 7. Diseño
 
 El diseño aprobado es el prototipo `docs/prototipo.html` (archivo `cotizador-urdi-v2.html`). Cópialo a `docs/` y úsalo como referencia visual: estructura, espaciados, tarjetas, cotización lateral y comportamiento en celular. Se diseña **primero para celular**: la mayoría de clientes llega desde Instagram y WhatsApp.
@@ -355,16 +421,21 @@ La cotización en curso vive en un panel lateral y se guarda en `localStorage` (
 | `/` | Público | Portada y categorías |
 | `/categoria/[slug]` | Público | Productos de la categoría |
 | `/cotizacion/enviada/[token]` | Público | Éxito: folio, liga, botón WhatsApp |
-| `/q/[token]` | Público | Propuesta: partidas, totales, estado actual e historial (`quote_events`), contacto |
+| `/q/[token]` | Público | Propuesta: partidas, totales, etapa actual (stepper) e historial (`quote_events`), botón de pago, contacto |
+| `/q/[token]/pdf` | Público | Descarga la cotización como PDF (`@react-pdf/renderer`) |
+| `/mis-cotizaciones` | Público | Pide correo y envía liga firmada para ver el historial de cotizaciones de ese correo |
+| `/mis-cotizaciones/ver` | Público | Lista de cotizaciones del correo verificado (token firmado, vence en 15 min) |
 | `/admin/login` | Público | Inicio de sesión |
 | `/admin` | Empleado | Redirige a cotizaciones |
 | `/admin/cotizaciones` | Empleado | Lista con búsqueda (folio, nombre, teléfono) y filtros (estado, fechas) |
-| `/admin/cotizaciones/[id]` | Empleado | Detalle, cambio de estado, botón "Abrir WhatsApp del cliente", historial |
+| `/admin/cotizaciones/nueva` | Empleado | Crear propuesta para un cliente que acude al local (mismo catálogo visual del sitio público) |
+| `/admin/cotizaciones/[id]` | Empleado | Detalle, cambio de estado, registro de pago manual, botón "Abrir WhatsApp del cliente", historial |
 | `/admin/catalogo` | Admin | Categorías (ordenar, activar/desactivar) |
 | `/admin/catalogo/[categoria]` | Admin | Productos, opciones y escalas |
 | `/admin/escalas` | Admin | Escalas de volumen generales |
 | `/admin/usuarios` | Admin | Alta y baja de empleados |
 | `/api/whatsapp` | Meta | Webhook |
+| `/api/mercadopago/webhook` | Mercado Pago | Webhook de notificaciones de pago |
 
 Protege `/admin/*` con middleware de Supabase (`@supabase/ssr`).
 
@@ -391,6 +462,12 @@ WA_PHONE_NUMBER_ID=
 WA_VERIFY_TOKEN=
 META_APP_SECRET=
 WA_GRAPH_VERSION=
+
+MERCADOPAGO_ACCESS_TOKEN=        # sandbox mientras el negocio no tenga cuenta de producción
+MERCADOPAGO_PUBLIC_KEY=
+MERCADOPAGO_WEBHOOK_SECRET=
+
+EMAIL_LOOKUP_SECRET=             # firma los enlaces de /mis-cotizaciones (HMAC, sin tabla propia)
 ```
 
 Incluye `.env.example` con estas llaves vacías. Nunca escribas valores reales en el repositorio.
@@ -468,6 +545,8 @@ No las resuelvas por tu cuenta; usa valores de ejemplo configurables.
 - [ ] Nombres y correos de los empleados.
 - [ ] Dominio: ¿tiene uno o se compra?
 - [ ] Textos fijos: horario, dirección, tiempos de entrega, formas de pago, preguntas frecuentes.
+- [ ] Cuenta de Mercado Pago del negocio en producción (Access Token y Public Key reales;
+      hoy se usan credenciales de prueba/sandbox).
 
 ---
 

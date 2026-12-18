@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Urdi Publicidad — Selector de Paletas y Plantillas HTML</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg:#f7f3ea; --surface:#fff; --ink:#102414; --muted:#576358; --line:#e5dfd2; --brand:#29aa1f; --deep:#1a7d17; --lime:#d4f542; --soft:#eef7eb; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+    h1,h2,h3 { font-family:'Bricolage Grotesque',system-ui,sans-serif; letter-spacing:-0.02em; }
+    .top-bar { background:linear-gradient(90deg,#102414,#1a7d17); color:#fff; padding:12px 20px; text-align:center; font-size:13px; font-weight:600; }
+    .top-bar b { color:var(--lime); }
+    .wrap { max-width:1180px; margin:0 auto; padding:40px 20px 72px; }
+    .hero { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:24px; margin-bottom:36px; padding-bottom:28px; border-bottom:1px solid var(--line); }
+    .brand-row { display:flex; align-items:center; gap:16px; margin-bottom:12px; }
+    .brand-row img { height:48px; }
+    .pill { padding:5px 12px; border-radius:999px; background:var(--soft); border:1px solid rgba(41,170,31,.28); color:var(--deep); font-size:12px; font-weight:700; }
+    .hero h1 { font-size:clamp(2rem,3.6vw,2.75rem); line-height:1.06; margin-bottom:10px; }
+    .hero p { color:var(--muted); max-width:62ch; font-size:15px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:22px; }
+    .card { background:var(--surface); border:1px solid var(--line); border-radius:22px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 12px 30px -18px rgba(16,36,20,.18); transition:.2s; }
+    .card:hover { transform:translateY(-4px); box-shadow:0 20px 38px -18px rgba(16,36,20,.26); }
+    .preview { height:180px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .p-tag { align-self:flex-start; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; padding:4px 10px; border-radius:999px; }
+    .swatch-row { display:flex; gap:8px; margin:8px 0; }
+    .sw { width:26px; height:26px; border-radius:50%; border:2px solid rgba(255,255,255,.85); box-shadow:0 4px 10px rgba(0,0,0,.22); }
+    .mini-ui { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .mini-box { border-radius:10px; padding:8px 10px; font-size:11px; font-weight:700; text-align:center; }
+    .body { padding:20px 22px 22px; display:flex; flex-direction:column; gap:10px; flex:1; }
+    .body h2 { font-size:19.5px; line-height:1.2; }
+    .body p { font-size:13.5px; color:var(--muted); }
+    .chips { display:flex; flex-wrap:wrap; gap:6px; }
+    .chip { font-size:11px; font-weight:600; padding:3px 9px; border-radius:999px; background:var(--soft); color:var(--deep); }
+    .actions { margin-top:auto; padding-top:10px; }
+    .btn { width:100%; display:inline-flex; align-items:center; justify-content:center; gap:6px; text-decoration:none; padding:11px 16px; border-radius:999px; color:#fff; font-size:13px; font-weight:700; transition:.18s; }
+    .btn:hover { opacity:.9; transform:translateY(-1px); }
+    .foot { margin-top:44px; text-align:center; font-size:13px; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="top-bar"><b>Urdi Publicidad · Galería de Plantillas HTML</b> — Mismo diseño actual estilo Shopify, bordado, sello y olas con 5 paletas de color</div>
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <div class="brand-row">
+          <img src="../public/logo-urdi.png" alt="Urdi Publicidad" onerror="this.style.display='none'" />
+          <span class="pill">Misma arquitectura actual · 5 paletas de color</span>
+        </div>
+        <h1>Elige la combinación de colores ideal</h1>
+        <p>Todas las plantillas conservan exactamente el diseño actual de la tienda (estilo Shopify llamativo, curvas tipo olas, bordados y sellos animados, menú activo y cotizador interactivo) para comparar paletas de color lado a lado con el cliente.</p>
+      </div>
+    </section>
+    <section class="grid">
+      <article class="card">
+        <div class="preview" style="background:linear-gradient(135deg,#0b3112,#1a7d17);color:#fff">
+          <span class="p-tag" style="background:#d4f542;color:#102414">Paleta Actual · Urdi</span>
+          <div class="swatch-row">
+            <span class="sw" style="background:#f7f3ea" title="#f7f3ea"></span><span class="sw" style="background:#1a7d17" title="#1a7d17"></span><span class="sw" style="background:#29aa1f" title="#29aa1f"></span><span class="sw" style="background:#d4f542" title="#d4f542"></span><span class="sw" style="background:#00a8e8" title="#00a8e8"></span><span class="sw" style="background:#e63b2e" title="#e63b2e"></span>
+          </div>
+          <div class="mini-ui">
+            <div class="mini-box" style="background:#f7f3ea;color:#102414">Fondo #f7f3ea</div>
+            <div class="mini-box" style="background:#29aa1f;color:#fff">Acento principal</div>
+          </div>
+        </div>
+        <div class="body">
+          <h2>01. Urdi Oficial · Esmeralda & Lima</h2>
+          <p>La propuesta base con la paleta oficial del logo de Urdi: fondo beige cálido, verde esmeralda profundo, destellos en verde lima, cian y coral.</p>
+          <div class="chips"><span class="chip">Beige cálido</span><span class="chip">Verde esmeralda</span><span class="chip">Lima eléctrico</span></div>
+          <div class="actions">
+            <a class="btn" style="background:#102414" href="01-shopify-esmeralda.html">Abrir plantilla 01 <span style="color:#d4f542">→</span></a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="preview" style="background:linear-gradient(135deg,#091834,#184999);color:#fff">
+          <span class="p-tag" style="background:#fde047;color:#0b1a33">Tecnológico · Corporativo</span>
+          <div class="swatch-row">
+            <span class="sw" style="background:#f5f7fb" title="#f5f7fb"></span><span class="sw" style="background:#0f2952" title="#0f2952"></span><span class="sw" style="background:#1d5fd6" title="#1d5fd6"></span><span class="sw" style="background:#38bdf8" title="#38bdf8"></span><span class="sw" style="background:#fbbf24" title="#fbbf24"></span><span class="sw" style="background:#f43f5e" title="#f43f5e"></span>
+          </div>
+          <div class="mini-ui">
+            <div class="mini-box" style="background:#f5f7fb;color:#0b1a33">Fondo #f5f7fb</div>
+            <div class="mini-box" style="background:#1d5fd6;color:#fff">Acento principal</div>
+          </div>
+        </div>
+        <div class="body">
+          <h2>02. Azul Marino, Cian & Ámbar</h2>
+          <p>Misma estructura y energía Shopify con paleta azul marino profundo, cian luminoso y acentos en ámbar dorado sobre fondo marfil frío.</p>
+          <div class="chips"><span class="chip">Azul marino</span><span class="chip">Cian eléctrico</span><span class="chip">Ámbar cálido</span></div>
+          <div class="actions">
+            <a class="btn" style="background:#0b1a33" href="02-azul-marino-cian.html">Abrir plantilla 02 <span style="color:#fde047">→</span></a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="preview" style="background:linear-gradient(135deg,#143324,#286145);color:#fff">
+          <span class="p-tag" style="background:#f4c95d;color:#1c2822">Estudio Mexicano · Cálido</span>
+          <div class="swatch-row">
+            <span class="sw" style="background:#faf5ee" title="#faf5ee"></span><span class="sw" style="background:#1f4d36" title="#1f4d36"></span><span class="sw" style="background:#d95d39" title="#d95d39"></span><span class="sw" style="background:#f4c95d" title="#f4c95d"></span><span class="sw" style="background:#1f6e8c" title="#1f6e8c"></span><span class="sw" style="background:#1c2822" title="#1c2822"></span>
+          </div>
+          <div class="mini-ui">
+            <div class="mini-box" style="background:#faf5ee;color:#1c2822">Fondo #faf5ee</div>
+            <div class="mini-box" style="background:#d95d39;color:#fff">Acento principal</div>
+          </div>
+        </div>
+        <div class="body">
+          <h2>03. Oliva Bosque, Terracota & Mostaza</h2>
+          <p>Paleta editorial inspirada en diseño mexicano contemporáneo: crema arena, verde bosque oliva, terracota vibrante, mostaza dorada y petróleo.</p>
+          <div class="chips"><span class="chip">Crema arena</span><span class="chip">Verde oliva</span><span class="chip">Terracota & Oro</span></div>
+          <div class="actions">
+            <a class="btn" style="background:#1c2822" href="03-terracota-oliva.html">Abrir plantilla 03 <span style="color:#f4c95d">→</span></a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="preview" style="background:linear-gradient(135deg,#0f1218,#1f2937);color:#fff">
+          <span class="p-tag" style="background:#d4f542;color:#14181f">Agencia DTC · Muy Llamativa</span>
+          <div class="swatch-row">
+            <span class="sw" style="background:#f4f5f7" title="#f4f5f7"></span><span class="sw" style="background:#14181f" title="#14181f"></span><span class="sw" style="background:#16a34a" title="#16a34a"></span><span class="sw" style="background:#d4f542" title="#d4f542"></span><span class="sw" style="background:#6366f1" title="#6366f1"></span><span class="sw" style="background:#ff5a36" title="#ff5a36"></span>
+          </div>
+          <div class="mini-ui">
+            <div class="mini-box" style="background:#f4f5f7;color:#14181f">Fondo #f4f5f7</div>
+            <div class="mini-box" style="background:#16a34a;color:#fff">Acento principal</div>
+          </div>
+        </div>
+        <div class="body">
+          <h2>04. Grafito Moderno, Lima & Índigo</h2>
+          <p>Fondo blanco humo súper limpio con contraste fuerte en grafito carbón, verde neón, lima eléctrico e índigo — muy apegada al look moderno de Shopify.</p>
+          <div class="chips"><span class="chip">Blanco humo</span><span class="chip">Grafito carbón</span><span class="chip">Lima & Índigo</span></div>
+          <div class="actions">
+            <a class="btn" style="background:#14181f" href="04-grafito-lima-electrico.html">Abrir plantilla 04 <span style="color:#d4f542">→</span></a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="preview" style="background:linear-gradient(135deg,#3d0d1e,#7a1f3d);color:#fff">
+          <span class="p-tag" style="background:#f2c14e;color:#24131a">Distintiva · Premium</span>
+          <div class="swatch-row">
+            <span class="sw" style="background:#fbf7f2" title="#fbf7f2"></span><span class="sw" style="background:#5c162e" title="#5c162e"></span><span class="sw" style="background:#d9385a" title="#d9385a"></span><span class="sw" style="background:#1f7a54" title="#1f7a54"></span><span class="sw" style="background:#f2c14e" title="#f2c14e"></span><span class="sw" style="background:#24131a" title="#24131a"></span>
+          </div>
+          <div class="mini-ui">
+            <div class="mini-box" style="background:#fbf7f2;color:#24131a">Fondo #fbf7f2</div>
+            <div class="mini-box" style="background:#d9385a;color:#fff">Acento principal</div>
+          </div>
+        </div>
+        <div class="body">
+          <h2>05. Borgoña Boutique, Salvia & Dorado</h2>
+          <p>Una combinación elegante e inesperada: arena suave, vino borgoña profundo, frambuesa vibrante, verde salvia y dorado cálido sin perder frescura.</p>
+          <div class="chips"><span class="chip">Arena suave</span><span class="chip">Vino borgoña</span><span class="chip">Salvia & Dorado</span></div>
+          <div class="actions">
+            <a class="btn" style="background:#24131a" href="05-borgona-dorado-salvia.html">Abrir plantilla 05 <span style="color:#f2c14e">→</span></a>
+          </div>
+        </div>
+      </article></section>
+    <p class="foot">Urdi Publicidad · Isabel la Católica #454, Local 3 · CDMX · Carpeta <code>plantillas-clientes/</code> (solo HTML autónomo)</p>
+  </main>
+</body>
+</html>

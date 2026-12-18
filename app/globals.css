@@ -47,7 +47,7 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 
-  /* tokens propios de la marca Urdi (CLAUDE.md §7) */
+  /* Tokens oficiales extraídos del logo de Urdi Publicidad (logo/Urdi Logo Pag.pdf y logo-urdi.png) */
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-ink);
   --color-deep: var(--deep);
@@ -57,27 +57,40 @@
   --color-surface: var(--surface);
   --color-lime: var(--lime);
   --color-ok: var(--ok);
+  --color-cyan: var(--cyan);
+  --color-cyan-foreground: var(--cyan-ink);
+  --color-cyan-soft: var(--cyan-soft);
+  --color-coral: var(--coral);
+  --color-coral-foreground: var(--coral-ink);
+  --color-coral-soft: var(--coral-soft);
   --color-whatsapp: #25d366;
 }
 
 :root {
-  /* Tokens de marca (claro) — CLAUDE.md §7
-     --bg y --brand ajustados a pedido del cliente (27 nov 2026): fondo
-     blanco en vez de beige, verde más vivo (muestreado del fondo real
-     del logo de Urdi) en vez del verde oscuro original. */
+  /* Paleta verde eléctrico y blanco puro inspirada en li.me (Lime):
+     - Fondo y tarjetas: #FFFFFF (blanco puro limpio) con paneles suaves #F1FBF1
+     - Verde eléctrico principal (Lime): #00DD00 / #00C800
+     - Verde esmeralda legible para barras y acentos: #008A00
+     - Tinta carbón de alto contraste: #111612 */
   --bg: #ffffff;
   --surface: #ffffff;
-  --ink: #12291c;
-  --muted-ink: #5d7466;
-  --line: #dbe9dc;
-  --brand: #29aa1f;
-  --brand-ink: #ffffff;
-  --deep: #0f3d26;
-  --deep-ink: #e8f6ec;
-  --accent-ink: #0f6b47;
-  --soft: #e2f3e5;
-  --lime: #c7f07a;
-  --ok: #2fb36a;
+  --ink: #111612;
+  --muted-ink: #525e55;
+  --line: #e4ebe5;
+  --brand: #00c800;
+  --brand-ink: #071b07;
+  --deep: #008400;
+  --deep-ink: #ffffff;
+  --accent-ink: #007d00;
+  --soft: #eefbee;
+  --lime: #00dd00;
+  --ok: #00c800;
+  --cyan: #00a8e8;
+  --cyan-ink: #006f9c;
+  --cyan-soft: #e6f6fd;
+  --coral: #e63b2e;
+  --coral-ink: #b8251a;
+  --coral-soft: #feeceb;
 
   /* Mapeo a variables semánticas de shadcn */
   --background: var(--bg);
@@ -94,15 +107,15 @@
   --muted-foreground: var(--muted-ink);
   --accent: var(--soft);
   --accent-foreground: var(--accent-ink);
-  --destructive: oklch(0.577 0.245 27.325);
+  --destructive: #d93025;
   --border: var(--line);
   --input: var(--line);
   --ring: var(--brand);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --chart-1: var(--brand);
+  --chart-2: var(--cyan);
+  --chart-3: var(--lime);
+  --chart-4: var(--coral);
+  --chart-5: var(--deep);
   --radius: 0.9rem;
   --sidebar: var(--surface);
   --sidebar-foreground: var(--ink);
@@ -114,23 +127,28 @@
   --sidebar-ring: var(--brand);
 }
 
-/* Modo oscuro automático según el sistema (CLAUDE.md §7: "incluye modo
-   oscuro con prefers-color-scheme"). No hay selector manual en la v1. */
+/* Modo oscuro automático según el sistema (CLAUDE.md §7) */
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
-    --bg: #0e1712;
-    --surface: #16231b;
-    --ink: #eaf5ec;
-    --muted-ink: #9db8a6;
-    --line: #25382c;
-    --brand: #4cc983;
-    --brand-ink: #0e1712;
-    --deep: #0a2a1a;
-    --deep-ink: #e8f6ec;
-    --accent-ink: #7fdcab;
-    --soft: #1b3326;
-    --lime: #b4e36a;
-    --ok: #4cc983;
+    --bg: #0b1510;
+    --surface: #122119;
+    --ink: #ecf7f0;
+    --muted-ink: #97b6a5;
+    --line: #21382c;
+    --brand: #26c96e;
+    --brand-ink: #071d11;
+    --deep: #072617;
+    --deep-ink: #edf8f1;
+    --accent-ink: #6ee2a2;
+    --soft: #163023;
+    --lime: #bce034;
+    --ok: #26c96e;
+    --cyan: #2ec2fa;
+    --cyan-ink: #7dd8ff;
+    --cyan-soft: #102d3c;
+    --coral: #ff6255;
+    --coral-ink: #ff948b;
+    --coral-soft: #381816;
 
     --background: var(--bg);
     --foreground: var(--ink);
@@ -146,7 +164,7 @@
     --muted-foreground: var(--muted-ink);
     --accent: var(--soft);
     --accent-foreground: var(--accent-ink);
-    --destructive: oklch(0.704 0.191 22.216);
+    --destructive: #ff6255;
     --border: var(--line);
     --input: color-mix(in srgb, var(--line) 100%, transparent);
     --ring: var(--brand);
@@ -165,19 +183,44 @@
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
+    overflow-x: clip;
   }
+
   html {
     @apply font-sans;
+    color-scheme: light;
     scroll-behavior: smooth;
   }
+
+  section[id] {
+    scroll-margin-top: 84px;
+  }
+
   h1,
   h2,
   h3 {
     @apply font-heading;
     letter-spacing: -0.02em;
   }
+
+  button:not(:disabled),
+  select:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+}
+
+/* Select estilizado acorde a los botones y filtros de Urdi */
+.urdi-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2300A800' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.7rem center;
+  background-size: 0.95rem;
+  padding-right: 2.25rem;
 }
 
 /* Reordenamiento con puntero y transiciones de catálogo (modern-web-guidance) */
@@ -211,7 +254,7 @@
   width: 10px;
   height: 10px;
   border-radius: 999px;
-  background: var(--lime);
+  background: var(--cyan);
   border: 2.5px solid var(--brand);
   box-shadow: 0 0 0 2px var(--surface);
 }
@@ -226,10 +269,11 @@
   width: var(--drop-w, 0px);
   height: 3px;
   border-radius: 999px;
-  background: var(--brand);
+  background: linear-gradient(90deg, var(--brand), var(--cyan));
 }
 
 @media (forced-colors: active) {
+
   .reorder-list[data-drop="true"]::before,
   .reorder-list[data-drop="true"]::after {
     background: Highlight;
@@ -238,6 +282,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
@@ -270,20 +315,377 @@
   from {
     transform: translateX(0);
   }
+
   to {
     transform: translateX(-50%);
   }
 }
 
+/* Animación Split Text del Hero (inspirada en el video de referencia: revelado por palabra con desenfoque a nitidez) */
+@keyframes urdi-split-word {
+  0% {
+    opacity: 0;
+    transform: translateY(105%) scale(0.96);
+    filter: blur(8px);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translateY(-2%) scale(1.01);
+    filter: blur(0px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+.urdi-split-mask {
+  display: inline-flex;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.urdi-split-word {
+  display: inline-block;
+  opacity: 0;
+  animation: urdi-split-word 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity, filter;
+}
+
+/* Animación de llegada secuencial desde la derecha para los 6 cuadros del Hero (video de referencia) */
+@keyframes urdi-tile-arrive {
+  0% {
+    opacity: 0;
+    transform: translateX(48px) scale(0.9);
+    filter: blur(4px);
+  }
+
+  65% {
+    opacity: 1;
+    transform: translateX(-4px) scale(1.02);
+    filter: blur(0px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes hero-tile-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.urdi-tile-arrive {
+  opacity: 0;
+  animation:
+    urdi-tile-arrive 0.72s cubic-bezier(0.22, 1, 0.36, 1) var(--arrive-delay, 0ms) forwards,
+    hero-tile-float 5.2s ease-in-out calc(var(--arrive-delay, 0ms) + 0.85s) infinite;
+}
+
+.hero-tile-float {
+  animation: hero-tile-float 5.2s ease-in-out infinite;
+}
+
+/* Interacción táctil "como de agarrar / tocar" para las tarjetas del carrusel de Productos */
+.urdi-grab-track {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.urdi-grab-track:active,
+.urdi-grab-track[data-dragging="true"] {
+  cursor: grabbing;
+}
+
+.urdi-grab-card {
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms ease,
+    border-color 200ms ease;
+  will-change: transform;
+}
+
+.urdi-grab-track[data-dragging="true"] .urdi-grab-card {
+  transform: scale(0.985) rotate(var(--drag-tilt, 0deg));
+}
+
+.urdi-grab-track:not([data-dragging="true"]) .urdi-grab-card:hover {
+  transform: translateY(-8px) scale(1.025);
+}
+
+.urdi-grab-track:not([data-dragging="true"]) .urdi-grab-card:active {
+  transform: translateY(-2px) scale(0.97) rotate(-0.8deg);
+}
+
+@keyframes sticker-wobble {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.02);
+  }
+}
+
+.sticker-wobble {
+  animation: sticker-wobble 5.5s ease-in-out infinite;
+}
+
+/* Sombras sutiles tipo estudio editorial / empresarial moderno */
+.urdi-hard-shadow {
+  box-shadow: 0 1px 2px rgb(16 36 20 / 0.05), 0 10px 24px -14px rgb(16 36 20 / 0.14);
+}
+
+.urdi-hard-shadow-sm {
+  box-shadow: 0 1px 2px rgb(16 36 20 / 0.06), 0 4px 12px -6px rgb(16 36 20 / 0.1);
+}
+
+.urdi-hard-shadow-brand {
+  box-shadow: 0 1px 2px rgb(16 36 20 / 0.05), 0 12px 28px -16px color-mix(in srgb, var(--brand) 35%, transparent);
+}
+
+.urdi-hard-shadow-cyan {
+  box-shadow: 0 1px 2px rgb(16 36 20 / 0.05), 0 12px 28px -16px color-mix(in srgb, var(--cyan) 30%, transparent);
+}
+
+.urdi-hard-shadow-coral {
+  box-shadow: 0 1px 2px rgb(16 36 20 / 0.05), 0 12px 28px -16px color-mix(in srgb, var(--coral) 28%, transparent);
+}
+
+.urdi-hard-shadow-lime {
+  box-shadow: 0 1px 2px rgb(16 36 20 / 0.05), 0 12px 28px -16px color-mix(in srgb, var(--deep) 28%, transparent);
+}
+
+/* Textura textil sutil y animaciones de hilo bordado (puntada corrida + punto de cruz) */
+.urdi-fabric-patch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, #ffffff 10%, transparent) 0px,
+    color-mix(in srgb, #ffffff 10%, transparent) 2px,
+    transparent 2px,
+    transparent 6px
+  );
+}
+
+@keyframes urdi-stitch-march {
+  from {
+    stroke-dashoffset: 0;
+  }
+
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+@keyframes urdi-stitch-march-reverse {
+  from {
+    stroke-dashoffset: 0;
+  }
+
+  to {
+    stroke-dashoffset: 48;
+  }
+}
+
+@keyframes urdi-cross-stitch-a {
+  0%,
+  12% {
+    stroke-dashoffset: 1;
+    opacity: 0.3;
+  }
+
+  34%,
+  84% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes urdi-cross-stitch-b {
+  0%,
+  28% {
+    stroke-dashoffset: 1;
+    opacity: 0.25;
+  }
+
+  54%,
+  88% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.urdi-stitch-march {
+  animation: urdi-stitch-march 4.8s linear infinite;
+}
+
+.urdi-stitch-march-slow {
+  animation: urdi-stitch-march 6.4s linear infinite;
+}
+
+.urdi-stitch-march-reverse {
+  animation: urdi-stitch-march-reverse 7.6s linear infinite;
+}
+
+.urdi-cross-stitch-a {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: urdi-cross-stitch-a 5.2s ease-in-out infinite;
+}
+
+.urdi-cross-stitch-b {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: urdi-cross-stitch-b 5.2s ease-in-out infinite;
+}
+
+/* Animaciones de sello de goma y golpe de tinta (sutil y profesional) */
+@keyframes urdi-stamp-press {
+  0%,
+  10% {
+    transform: rotate(var(--stamp-rot, -10deg)) scale(1.1);
+    opacity: 0.25;
+  }
+
+  18% {
+    transform: rotate(var(--stamp-rot, -10deg)) scale(0.97);
+    opacity: 0.82;
+  }
+
+  26%,
+  86% {
+    transform: rotate(var(--stamp-rot, -10deg)) scale(1);
+    opacity: 0.78;
+  }
+
+  95%,
+  100% {
+    transform: rotate(var(--stamp-rot, -10deg)) scale(1.03);
+    opacity: 0.45;
+  }
+}
+
+@keyframes urdi-stamp-ink-ring {
+  0%,
+  14% {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+
+  20% {
+    transform: scale(1);
+    opacity: 0.35;
+  }
+
+  38%,
+  100% {
+    transform: scale(1.18);
+    opacity: 0;
+  }
+}
+
+.urdi-stamp-press {
+  transform-origin: center;
+  animation: urdi-stamp-press 6.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.urdi-stamp-ink-ring {
+  transform-origin: center;
+  animation: urdi-stamp-ink-ring 6.8s ease-out infinite;
+}
+
+/* Movimiento cinematográfico lento para el collage vertical de técnicas/videos */
+@keyframes urdi-ken-burns {
+  0% {
+    transform: scale(1) translateY(0%);
+  }
+
+  50% {
+    transform: scale(1.09) translateY(-1.5%);
+  }
+
+  100% {
+    transform: scale(1) translateY(0%);
+  }
+}
+
+.urdi-ken-burns {
+  animation: urdi-ken-burns 12s ease-in-out infinite;
+  will-change: transform;
+}
+
+.urdi-collage-paused .urdi-ken-burns {
+  animation-play-state: paused;
+}
+
+.categories-loop-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.categories-loop:hover .categories-loop-track,
+.categories-loop:focus-within .categories-loop-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track {
+  .marquee-track,
+  .categories-loop-track,
+  .hero-tile-float,
+  .urdi-tile-arrive,
+  .urdi-split-word,
+  .sticker-wobble,
+  .urdi-stitch-march,
+  .urdi-stitch-march-slow,
+  .urdi-stitch-march-reverse,
+  .urdi-cross-stitch-a,
+  .urdi-cross-stitch-b,
+  .urdi-stamp-press,
+  .urdi-stamp-ink-ring,
+  .urdi-ken-burns {
     animation: none;
   }
+
+  .urdi-split-word,
+  .urdi-tile-arrive {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+
   .marquee {
     overflow: visible;
     -webkit-mask-image: none;
     mask-image: none;
   }
+
   .marquee-item:not(:first-child) {
     display: none;
   }

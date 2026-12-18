@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarRange, Sparkles, X } from "lucide-react";
+import { CalendarRange, Check, Sparkles, X } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -86,8 +86,8 @@ export function ProductEditSheet({
       <SheetContent className="w-full sm:max-w-lg">
         {product && (
           <form action={handleSubmit} className="flex h-full flex-col">
-            <SheetHeader className="border-b border-border bg-soft/45 pb-4">
-              <span className="w-fit rounded-full bg-lime px-2.5 py-0.5 text-[11px] font-bold text-[#12291c]">
+            <SheetHeader className="border-b border-border bg-soft/50 pb-4">
+              <span className="w-fit rounded-full bg-cyan-soft px-2.5 py-0.5 text-[11px] font-bold text-cyan-foreground">
                 {isNew ? "Alta de producto" : "Edición de producto"}
               </span>
               <SheetTitle className="font-heading text-xl font-extrabold">
@@ -195,7 +195,7 @@ export function ProductEditSheet({
               <div className="flex flex-col gap-3 rounded-2xl border border-border bg-soft/45 p-4">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="grid size-7 place-items-center rounded-lg bg-deep text-lime">
+                    <span className="grid size-7 place-items-center rounded-lg bg-coral text-white">
                       <CalendarRange className="size-4" />
                     </span>
                     <div>
@@ -216,12 +216,12 @@ export function ProductEditSheet({
                       setSeasonEnd("");
                     }}
                     aria-pressed={seasonChoice === ""}
-                    className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-                      seasonChoice === ""
-                        ? "border-deep bg-deep text-lime"
-                        : "border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground"
-                    }`}
+                    className={`inline-flex items-center gap-1 rounded-full border-2 px-3 py-1.5 text-xs font-bold transition active:scale-[0.97] ${seasonChoice === ""
+                      ? "border-deep bg-deep text-lime shadow-xs"
+                      : "border-border bg-card text-muted-foreground hover:border-cyan/60 hover:text-foreground"
+                      }`}
                   >
+                    {seasonChoice === "" && <Check className="size-3 stroke-[2.5]" />}
                     Todo el año
                   </button>
 
@@ -233,13 +233,16 @@ export function ProductEditSheet({
                         type="button"
                         onClick={() => setSeasonChoice(preset.key)}
                         aria-pressed={selected}
-                        className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-                          selected
-                            ? "border-primary bg-primary text-primary-foreground shadow-xs"
-                            : "border-border bg-card text-foreground hover:border-primary/50"
-                        }`}
+                        className={`inline-flex items-center gap-1 rounded-full border-2 px-3 py-1.5 text-xs font-bold transition active:scale-[0.97] ${selected
+                          ? "border-brand bg-brand text-brand-foreground shadow-xs"
+                          : "border-border bg-card text-foreground hover:border-cyan/60 hover:bg-cyan-soft/45"
+                          }`}
                       >
-                        <CategoryIcon name={preset.icon} className="size-3.5" />
+                        {selected ? (
+                          <Check className="size-3 stroke-[2.5]" />
+                        ) : (
+                          <CategoryIcon name={preset.icon} className="size-3.5 text-cyan" />
+                        )}
                         {preset.shortLabel}
                       </button>
                     );
@@ -249,11 +252,10 @@ export function ProductEditSheet({
                     type="button"
                     onClick={() => setSeasonChoice(CUSTOM_SEASON_VALUE)}
                     aria-pressed={seasonChoice === CUSTOM_SEASON_VALUE}
-                    className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-                      seasonChoice === CUSTOM_SEASON_VALUE
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-dashed border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground"
-                    }`}
+                    className={`inline-flex items-center gap-1 rounded-full border-2 px-3 py-1.5 text-xs font-bold transition active:scale-[0.97] ${seasonChoice === CUSTOM_SEASON_VALUE
+                      ? "border-coral bg-coral text-white shadow-xs"
+                      : "border-dashed border-coral/40 bg-card text-coral-foreground hover:border-coral hover:bg-coral-soft/50"
+                      }`}
                   >
                     <Sparkles className="size-3.5" />
                     Otra temporada
@@ -290,7 +292,7 @@ export function ProductEditSheet({
                             setSeasonStart("");
                             setSeasonEnd("");
                           }}
-                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-accent-foreground hover:underline"
+                          className="inline-flex items-center gap-1 rounded-full bg-coral-soft px-2 py-0.5 text-[11px] font-bold text-coral-foreground transition hover:bg-coral hover:text-white"
                         >
                           <X className="size-3" /> Quitar fechas
                         </button>
@@ -334,7 +336,7 @@ export function ProductEditSheet({
               </div>
 
               {error && (
-                <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                <p className="rounded-xl border border-coral/35 bg-coral-soft px-3 py-2 text-sm font-medium text-coral-foreground">
                   {error}
                 </p>
               )}
@@ -344,7 +346,7 @@ export function ProductEditSheet({
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-primary px-4 font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 disabled:opacity-50"
+                className="inline-flex h-11 w-full items-center justify-center rounded-2xl bg-brand px-4 font-bold text-brand-foreground shadow-sm shadow-brand/25 transition hover:bg-brand/90 active:scale-[0.98] disabled:opacity-50"
               >
                 {saving ? "Guardando..." : isNew ? "Crear producto" : "Guardar cambios"}
               </button>

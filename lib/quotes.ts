@@ -1,4 +1,5 @@
 import { createServiceClient } from "@/lib/supabase/service";
+import type { ProductCustomization } from "@/lib/customization";
 
 // Tipo estructural del cliente de Supabase ya apuntado al schema "urdi" —
 // evita repetir los genéricos de SupabaseClient (y el `any` que traen) en
@@ -6,12 +7,22 @@ import { createServiceClient } from "@/lib/supabase/service";
 // como para el de service_role.
 type StaffClient = ReturnType<typeof createServiceClient>;
 
-export type QuoteStatus = "nueva" | "enviada" | "aceptada" | "rechazada";
+export type QuoteStatus =
+  | "nueva"
+  | "enviada"
+  | "aceptada"
+  | "rechazada"
+  | "en_produccion"
+  | "lista_para_entregar"
+  | "entregada";
 
 export const QUOTE_STATUSES: readonly QuoteStatus[] = [
   "nueva",
   "enviada",
   "aceptada",
+  "en_produccion",
+  "lista_para_entregar",
+  "entregada",
   "rechazada",
 ] as const;
 
@@ -19,7 +30,31 @@ export const QUOTE_STATUS_LABELS: Record<QuoteStatus, string> = {
   nueva: "Nueva",
   enviada: "Enviada",
   aceptada: "Aceptada",
+  en_produccion: "En producción",
+  lista_para_entregar: "Lista para entregar",
+  entregada: "Entregada",
   rechazada: "Rechazada",
+};
+
+// Orden secuencial del flujo normal (sin "rechazada", que es una rama aparte
+// desde "nueva"/"enviada"). Lo usa el stepper visual del cliente y del panel.
+export const QUOTE_STATUS_ORDER: readonly QuoteStatus[] = [
+  "nueva",
+  "enviada",
+  "aceptada",
+  "en_produccion",
+  "lista_para_entregar",
+  "entregada",
+] as const;
+
+export const STATUS_BADGE_CLASS: Record<QuoteStatus, string> = {
+  nueva: "bg-cyan-soft text-cyan-foreground border-cyan/35",
+  enviada: "bg-lime/55 text-[#0f2419] border-lime",
+  aceptada: "bg-soft text-accent-foreground border-brand/35",
+  en_produccion: "bg-deep text-deep-foreground border-deep",
+  lista_para_entregar: "bg-ok/15 text-ok border-ok/35",
+  entregada: "bg-brand text-brand-foreground border-brand",
+  rechazada: "bg-coral-soft text-coral-foreground border-coral/35",
 };
 
 export const QUOTE_EVENT_LABELS: Record<string, string> = {
@@ -27,6 +62,29 @@ export const QUOTE_EVENT_LABELS: Record<string, string> = {
   estado_cambiado: "Cambio de estado",
   whatsapp_enviado: "WhatsApp enviado",
   correo_enviado: "Correo enviado",
+  pago_registrado: "Pago registrado",
+  evidencia_agregada: "Evidencia agregada",
+};
+
+export type PaymentMethod = "efectivo" | "transferencia" | "terminal" | "mercado_pago";
+export type PaymentStatus = "pendiente" | "aprobado" | "rechazado";
+
+export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
+  efectivo: "Efectivo",
+  transferencia: "Transferencia",
+  terminal: "Terminal (tarjeta en el local)",
+  mercado_pago: "Mercado Pago",
+};
+
+export type QuotePaymentRecord = {
+  id: string;
+  method: PaymentMethod;
+  status: PaymentStatus;
+  amount: number;
+  reference: string | null;
+  mp_payment_id: string | null;
+  evidence_path: string | null;
+  created_at: string;
 };
 
 export type QuoteItemRecord = {
@@ -34,6 +92,7 @@ export type QuoteItemRecord = {
   product_name: string;
   category_name: string;
   options: Array<{ group: string; option: string; price_delta: number }>;
+  customization: ProductCustomization | null;
   qty: number;
   unit: string;
   unit_price: number;
@@ -49,6 +108,7 @@ export type QuoteRecord = {
   customer_phone: string;
   customer_email: string | null;
   status: QuoteStatus;
+  payment_status: PaymentStatus;
   subtotal: number;
   iva: number;
   total: number;
@@ -74,6 +134,7 @@ type QuoteRow = {
   customer_phone: string;
   customer_email: string | null;
   status: QuoteStatus;
+  payment_status: PaymentStatus;
   subtotal: number;
   iva: number;
   total: number;
@@ -85,6 +146,7 @@ type QuoteRow = {
     product_name: string;
     category_name: string;
     options: QuoteItemRecord["options"];
+    customization?: ProductCustomization | null;
     qty: number;
     unit: string;
     unit_price: number;
@@ -102,6 +164,7 @@ function mapQuote(row: QuoteRow): QuoteRecord {
     customer_phone: row.customer_phone,
     customer_email: row.customer_email,
     status: row.status,
+    payment_status: row.payment_status,
     subtotal: Number(row.subtotal),
     iva: Number(row.iva),
     total: Number(row.total),
@@ -113,6 +176,7 @@ function mapQuote(row: QuoteRow): QuoteRecord {
       product_name: item.product_name,
       category_name: item.category_name,
       options: item.options ?? [],
+      customization: item.customization ?? null,
       qty: item.qty,
       unit: item.unit,
       unit_price: Number(item.unit_price),
@@ -123,18 +187,39 @@ function mapQuote(row: QuoteRow): QuoteRecord {
 }
 
 const QUOTE_SELECT = `
-  id, folio, public_token, customer_name, customer_phone, customer_email, status,
+  id, folio, public_token, customer_name, customer_phone, customer_email, status, payment_status,
+  subtotal, iva, total, notes, created_at, updated_at,
+  quote_items ( id, product_name, category_name, options, customization, qty, unit, unit_price, discount_pct, line_total )
+`;
+
+const QUOTE_SELECT_LEGACY = `
+  id, folio, public_token, customer_name, customer_phone, customer_email, status, payment_status,
   subtotal, iva, total, notes, created_at, updated_at,
   quote_items ( id, product_name, category_name, options, qty, unit, unit_price, discount_pct, line_total )
 `;
 
+function isMissingCustomizationColumn(error: { code?: string; message?: string } | null): boolean {
+  if (!error) return false;
+  return error.code === "42703" || Boolean(error.message?.includes("customization"));
+}
+
 export async function getQuoteByToken(token: string): Promise<QuoteRecord | null> {
   const supabase = createServiceClient();
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from("quotes")
     .select(QUOTE_SELECT)
     .eq("public_token", token)
     .single();
+
+  if (isMissingCustomizationColumn(error)) {
+    const fallback = await supabase
+      .from("quotes")
+      .select(QUOTE_SELECT_LEGACY)
+      .eq("public_token", token)
+      .single();
+    data = fallback.data as typeof data;
+    error = fallback.error;
+  }
 
   if (error || !data) return null;
   return mapQuote(data as unknown as QuoteRow);
@@ -146,7 +231,13 @@ export async function getQuoteByIdForStaff(
   id: string,
   supabase: StaffClient
 ): Promise<QuoteRecord | null> {
-  const { data, error } = await supabase.from("quotes").select(QUOTE_SELECT).eq("id", id).single();
+  let { data, error } = await supabase.from("quotes").select(QUOTE_SELECT).eq("id", id).single();
+
+  if (isMissingCustomizationColumn(error)) {
+    const fallback = await supabase.from("quotes").select(QUOTE_SELECT_LEGACY).eq("id", id).single();
+    data = fallback.data as typeof data;
+    error = fallback.error;
+  }
 
   if (error || !data) return null;
   return mapQuote(data as unknown as QuoteRow);
@@ -164,6 +255,59 @@ export async function getQuoteEvents(
 
   if (error) return [];
   return (data ?? []) as QuoteEventRecord[];
+}
+
+export async function getQuotePayments(
+  quoteId: string,
+  supabase: StaffClient
+): Promise<QuotePaymentRecord[]> {
+  const { data, error } = await supabase
+    .from("quote_payments")
+    .select("id, method, status, amount, reference, mp_payment_id, evidence_path, created_at")
+    .eq("quote_id", quoteId)
+    .order("created_at", { ascending: true });
+
+  if (error) return [];
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    method: row.method,
+    status: row.status,
+    amount: Number(row.amount),
+    reference: row.reference,
+    mp_payment_id: row.mp_payment_id,
+    evidence_path: row.evidence_path,
+    created_at: row.created_at,
+  }));
+}
+
+export type QuoteLookupRow = {
+  folio: string;
+  public_token: string;
+  status: QuoteStatus;
+  total: number;
+  created_at: string;
+};
+
+// Para /mis-cotizaciones: lee con service_role, filtrando por correo del
+// cliente. No expone el id ni el folio como criterio de búsqueda por sí
+// mismos, solo el correo que ya se verificó con el enlace firmado.
+export async function getQuotesByEmail(email: string): Promise<QuoteLookupRow[]> {
+  const supabase = createServiceClient();
+  const { data, error } = await supabase
+    .from("quotes")
+    .select("folio, public_token, status, total, created_at")
+    .eq("customer_email", email)
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  if (error) return [];
+  return (data ?? []).map((row) => ({
+    folio: row.folio,
+    public_token: row.public_token,
+    status: row.status,
+    total: Number(row.total),
+    created_at: row.created_at,
+  }));
 }
 
 export type QuoteListFilters = {

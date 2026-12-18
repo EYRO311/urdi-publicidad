@@ -47,7 +47,7 @@ export default async function AdminCatalogoPage() {
           </div>
 
           <div className="flex items-center gap-3 rounded-2xl bg-white/8 px-4 py-3">
-            <span className="grid size-9 place-items-center rounded-xl bg-lime/15 text-lime">
+            <span className="grid size-9 place-items-center rounded-xl bg-cyan/20 text-cyan">
               <Package className="size-4" />
             </span>
             <div>
@@ -59,7 +59,7 @@ export default async function AdminCatalogoPage() {
           </div>
 
           <div className="flex items-center gap-3 rounded-2xl bg-white/8 px-4 py-3">
-            <span className="grid size-9 place-items-center rounded-xl bg-lime/15 text-lime">
+            <span className="grid size-9 place-items-center rounded-xl bg-coral/25 text-coral">
               <CalendarRange className="size-4" />
             </span>
             <div>

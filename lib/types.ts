@@ -1,3 +1,5 @@
+import type { ProductCustomization } from "./customization";
+
 export type Option = {
   id: string;
   name: string;
@@ -70,4 +72,6 @@ export type CartLine = {
   // lib/pricing.ts calcule el descuento igual que lo hará el servidor.
   productTiers: VolumeTier[];
   generalTiers: VolumeTier[];
+  // personalización opcional (texto, fuente, color, logo subido, notas).
+  customization?: ProductCustomization;
 };

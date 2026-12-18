@@ -3,6 +3,13 @@ import { contact, siteConfig, trustHighlights } from "@/lib/config";
 import { CategoryIcon } from "./category-icon";
 import type { VolumeTier } from "@/lib/types";
 
+const HIGHLIGHT_ICON_STYLES = [
+  "bg-lime/20 text-lime",
+  "bg-coral/25 text-coral",
+  "bg-cyan/20 text-cyan",
+  "bg-brand/25 text-lime",
+] as const;
+
 export function WhyUrdi({ generalTiers }: { generalTiers: VolumeTier[] }) {
   const sortedTiers = [...generalTiers].sort((a, b) => a.min_qty - b.min_qty);
   const waHref = `https://wa.me/52${contact.whatsapp}?text=${encodeURIComponent(
@@ -27,9 +34,9 @@ export function WhyUrdi({ generalTiers }: { generalTiers: VolumeTier[] }) {
 
             {/* Escalas reales de descuento por volumen desde Supabase */}
             {sortedTiers.length > 0 && (
-              <div className="mt-6 rounded-2xl border border-white/12 bg-white/7 p-4 sm:p-5">
+              <div className="mt-6 rounded-2xl border border-cyan/25 bg-white/7 p-4 sm:p-5">
                 <div className="mb-3 flex items-center gap-2 text-xs font-bold tracking-wide text-lime uppercase">
-                  <Percent className="size-4" />
+                  <Percent className="size-4 text-cyan" />
                   Descuentos automáticos por volumen
                 </div>
                 <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
@@ -49,7 +56,7 @@ export function WhyUrdi({ generalTiers }: { generalTiers: VolumeTier[] }) {
                     return (
                       <div
                         key={tier.id}
-                        className="rounded-xl border border-lime/30 bg-lime/12 px-3.5 py-3"
+                        className="rounded-xl border border-lime/35 bg-lime/12 px-3.5 py-3"
                       >
                         <div className="text-xs text-deep-foreground/80">{rangeLabel}</div>
                         <div className="mt-0.5 font-heading text-lg font-extrabold text-lime">
@@ -67,12 +74,15 @@ export function WhyUrdi({ generalTiers }: { generalTiers: VolumeTier[] }) {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            {trustHighlights.map((item) => (
+            {trustHighlights.map((item, idx) => (
               <div
                 key={item.title}
-                className="flex flex-col gap-2.5 rounded-2xl border border-white/12 bg-white/7 p-4.5"
+                className="flex flex-col gap-2.5 rounded-2xl border border-white/12 bg-white/7 p-4.5 transition hover:border-cyan/40 hover:bg-white/10"
               >
-                <span className="grid size-10 place-items-center rounded-xl bg-lime/15 text-lime">
+                <span
+                  className={`grid size-10 place-items-center rounded-xl ${HIGHLIGHT_ICON_STYLES[idx % HIGHLIGHT_ICON_STYLES.length]
+                    }`}
+                >
                   <CategoryIcon name={item.icon} className="size-5" />
                 </span>
                 <h3 className="font-heading text-base font-bold text-deep-foreground">
@@ -93,15 +103,16 @@ export function WhyUrdi({ generalTiers }: { generalTiers: VolumeTier[] }) {
           <div className="flex flex-wrap items-center gap-3">
             <a
               href="#catalogo"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-lime px-4 py-2.5 text-sm font-bold text-[#12291c] transition hover:brightness-95"
+              className="group inline-flex items-center gap-1.5 rounded-2xl bg-lime px-5 py-3 text-sm font-extrabold text-[#0f2419] shadow-sm transition hover:-translate-y-0.5 hover:brightness-95 active:translate-y-0"
             >
-              Armar cotización <ArrowRight className="size-4" />
+              Armar cotización
+              <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
             </a>
             <a
               href={waHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-semibold text-deep-foreground transition hover:bg-white/15"
+              className="inline-flex items-center gap-1.5 rounded-2xl border-2 border-cyan/45 bg-white/10 px-5 py-3 text-sm font-bold text-deep-foreground transition hover:-translate-y-0.5 hover:border-cyan hover:bg-white/15 active:translate-y-0"
             >
               <MessageCircle className="size-4 text-[#25d366]" />
               Consultar por WhatsApp

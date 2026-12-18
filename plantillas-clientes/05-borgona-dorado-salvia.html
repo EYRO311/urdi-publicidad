@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plantilla 05 · Borgoña & Salvia — Urdi Publicidad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fbf7f2;
+      --surface: #ffffff;
+      --ink: #24131a;
+      --muted: #6b5a61;
+      --line: #eadfd6;
+      --brand: #d9385a;
+      --deep: #5c162e;
+      --lime: #f2c14e;
+      --lime-ink: #24131a;
+      --cyan: #1f7a54;
+      --cyan-soft: #e6f5ee;
+      --cyan-ink: #155e40;
+      --coral: #d9385a;
+      --coral-soft: #fdebf0;
+      --coral-ink: #a8203e;
+      --soft: #faedf1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    h1, h2, h3, h4 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; letter-spacing: -0.025em; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; }
+    section[id] { scroll-margin-top: 86px; }
+    .container { max-width: 1152px; margin: 0 auto; padding: 0 18px; }
+
+    /* Promo Marquee + Wave */
+    .promo-wrap { position: relative; z-index: 30; }
+    .marquee {
+      background: var(--deep);
+      color: #fff;
+      padding: 8px 0;
+      overflow: hidden;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee 24s linear infinite;
+    }
+    .marquee-item { white-space: nowrap; padding: 0 28px; }
+    .marquee-item b { color: var(--lime); font-weight: 800; }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    .wave-bar { display: block; width: 100%; height: 11px; margin-top: -1px; background: var(--bg); }
+
+    /* Sticky Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: rgba(251, 247, 242, 0.94);
+      backdrop-filter: blur(10px);
+    }
+    .header-inner {
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; }
+    .logo img { height: 42px; width: auto; }
+    nav { display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; }
+    .nav-pers {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 15px;
+      border-radius: 999px;
+      background: var(--cyan);
+      color: #fff;
+      font-weight: 700;
+      margin-right: 6px;
+      box-shadow: 0 4px 12px -4px rgba(0,0,0,0.28);
+    }
+    .nav-link {
+      padding: 7px 13px;
+      border-radius: 999px;
+      color: var(--muted);
+      transition: .18s ease;
+    }
+    .nav-link:hover { background: var(--soft); color: var(--ink); }
+    .nav-link.active { background: var(--ink); color: #fff; font-weight: 700; }
+    .nav-link.active::before {
+      content: "";
+      display: inline-block;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--lime);
+      margin-right: 7px;
+      vertical-align: middle;
+    }
+    .cart-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: none;
+      background: var(--ink);
+      color: #fff;
+      padding: 8px 10px 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: .18s;
+    }
+    .cart-btn:hover { background: var(--deep); }
+    .cart-count {
+      min-width: 24px; height: 24px;
+      border-radius: 999px;
+      background: var(--lime);
+      color: var(--lime-ink);
+      display: grid; place-items: center;
+      font-size: 12px; font-weight: 800;
+    }
+    .header-wave {
+      position: absolute; left: 0; right: 0; bottom: -9px;
+      height: 10px; width: 100%; display: block; pointer-events: none;
+    }
+
+    /* Stitch & Stamp Animations */
+    @keyframes stitchMarch { to { stroke-dashoffset: -48; } }
+    @keyframes crossA { 0%,12%{stroke-dashoffset:1;opacity:.3} 35%,85%{stroke-dashoffset:0;opacity:1} 100%{stroke-dashoffset:0;opacity:1} }
+    @keyframes crossB { 0%,28%{stroke-dashoffset:1;opacity:.25} 55%,88%{stroke-dashoffset:0;opacity:1} 100%{stroke-dashoffset:0;opacity:1} }
+    @keyframes stampPress {
+      0%,10%{transform:rotate(var(--r,-10deg)) scale(1.1);opacity:.25}
+      18%{transform:rotate(var(--r,-10deg)) scale(.97);opacity:.85}
+      26%,86%{transform:rotate(var(--r,-10deg)) scale(1);opacity:.8}
+      95%,100%{transform:rotate(var(--r,-10deg)) scale(1.03);opacity:.45}
+    }
+    @keyframes floatTile { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+    .stitch-march { animation: stitchMarch 4.8s linear infinite; }
+    .cross-a { stroke-dasharray: 1; animation: crossA 5s ease-in-out infinite; }
+    .cross-b { stroke-dasharray: 1; animation: crossB 5s ease-in-out infinite; }
+    .stamp-anim { animation: stampPress 6.5s cubic-bezier(.22,1,.36,1) infinite; transform-origin: center; }
+
+    /* Hero 3-Block */
+    .hero { padding: 48px 0 28px; }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.14fr 0.98fr 0.88fr;
+      gap: 28px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 14px 5px 7px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-size: 12px; font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .eyebrow i {
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--lime); color: var(--lime-ink);
+      display: grid; place-items: center; font-style: normal; font-size: 11px;
+    }
+    .hero h1 { font-size: clamp(2.3rem, 4vw, 3.1rem); line-height: 1.02; margin-bottom: 14px; }
+    .grad-text {
+      background: linear-gradient(90deg, var(--deep), var(--brand), var(--cyan));
+      -webkit-background-clip: text; color: transparent;
+    }
+    .stitch-chip {
+      position: relative;
+      display: inline-block;
+      padding: 2px 12px;
+      border-radius: 12px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      color: var(--deep);
+    }
+    .stitch-chip svg {
+      position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); overflow: visible; pointer-events: none;
+    }
+    .hero-sub { font-size: 15px; color: var(--muted); max-width: 44ch; margin: 14px 0 24px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn-dark {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--ink); color: #fff;
+      padding: 13px 24px; border-radius: 999px;
+      font-size: 14px; font-weight: 700;
+      box-shadow: 0 12px 26px -12px rgba(36, 19, 26, 0.54);
+      transition: .18s;
+    }
+    .btn-dark:hover { background: var(--deep); transform: translateY(-2px); }
+    .btn-dark b { color: var(--lime); }
+    .btn-light {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--surface); color: var(--ink);
+      border: 1px solid var(--line);
+      padding: 13px 20px; border-radius: 999px;
+      font-size: 14px; font-weight: 700;
+      transition: .18s;
+    }
+    .btn-light:hover { border-color: var(--brand); background: var(--soft); }
+
+    /* Center 2x2 Bento */
+    .bento-wrap { position: relative; padding: 8px 0; }
+    .bento-glow {
+      position: absolute; inset: -10px; z-index: -1; border-radius: 34px;
+      background: radial-gradient(circle at 25% 25%, rgba(242, 193, 78, 0.34), transparent 58%),
+                  radial-gradient(circle at 80% 75%, rgba(217, 56, 90, 0.22), transparent 55%);
+      filter: blur(12px);
+    }
+    .bento-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .tile {
+      aspect-ratio: 1;
+      border-radius: 22px;
+      padding: 18px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border: 1px solid var(--line);
+      animation: floatTile 5.2s ease-in-out infinite;
+      transition: transform .2s ease;
+    }
+    .tile:nth-child(2){ animation-delay: .7s; }
+    .tile:nth-child(3){ animation-delay: 1.4s; }
+    .tile:nth-child(4){ animation-delay: 2.1s; }
+    .tile:hover { transform: translateY(-5px); }
+    .t1 { background: linear-gradient(135deg, #3d0d1e, #7a1f3d); color: #fff; border-color: transparent; }
+    .t2 { background: #fff; }
+    .t3 { background: linear-gradient(135deg, #165c3f, #1f7a54); color: #fff; border-color: transparent; }
+    .t4 { background: #fff; }
+    .t-ico {
+      width: 44px; height: 44px; border-radius: 14px;
+      display: grid; place-items: center; font-size: 20px; font-weight: 800;
+    }
+    .t1 .t-ico { background: var(--lime); color: var(--lime-ink); }
+    .t2 .t-ico { background: var(--brand); color: #fff; }
+    .t3 .t-ico { background: #fff; color: var(--cyan); }
+    .t4 .t-ico { background: var(--coral); color: #fff; }
+    .t-name { font-family: 'Bricolage Grotesque', sans-serif; font-size: 17px; font-weight: 800; }
+    .t-price { font-size: 12px; font-weight: 700; margin-top: 3px; opacity: .92; }
+    .t1 .t-price { color: var(--lime); }
+    .t2 .t-price { color: var(--brand); }
+    .t4 .t-price { color: var(--coral); }
+
+    .center-seal {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+      width: 84px; height: 84px; border-radius: 50%;
+      background: var(--ink); border: 3px solid var(--bg);
+      display: grid; place-items: center; text-align: center;
+      box-shadow: 0 12px 26px -8px rgba(36, 19, 26, 0.54);
+      z-index: 5; pointer-events: none;
+    }
+    .center-seal svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .center-seal strong { display: block; font-size: 12px; color: var(--lime); letter-spacing: .14em; line-height: 1; }
+    .center-seal span { display: block; font-size: 10px; color: #fff; letter-spacing: .18em; margin-top: 3px; line-height: 1; }
+
+    /* Right Proof Card */
+    .proof-card {
+      position: relative; overflow: hidden;
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 24px; padding: 24px;
+      box-shadow: 0 16px 36px -18px rgba(0,0,0,0.16);
+    }
+    .proof-card::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 6px;
+      background: linear-gradient(90deg, var(--brand), var(--lime), var(--cyan));
+    }
+    .proof-top { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding-top: 4px; }
+    .proof-ico {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: var(--deep); color: var(--lime);
+      display: grid; place-items: center; font-size: 20px;
+    }
+    .badge-lime {
+      background: var(--lime); color: var(--lime-ink);
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    }
+    .proof-card h2 { font-size: 21px; line-height: 1.2; margin-bottom: 8px; }
+    .proof-card p { font-size: 13.5px; color: var(--muted); }
+    .proof-list {
+      list-style: none; margin-top: 18px; padding-top: 16px;
+      border-top: 1px solid var(--line); display: grid; gap: 10px;
+      font-size: 12.5px; font-weight: 600;
+    }
+    .proof-list li { display: flex; align-items: center; gap: 9px; }
+    .stamp-abs { position: absolute; top: 18px; right: 14px; width: 72px; height: 72px; pointer-events: none; }
+
+    /* Section Divider Wave */
+    .sec-wave { display: block; width: 100%; height: 18px; margin: 28px 0 8px; }
+
+    /* Section Headers */
+    .sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 22px; }
+    .sec-tag {
+      display: inline-flex; padding: 4px 12px; border-radius: 999px;
+      background: var(--soft); border: 1px solid var(--line);
+      color: var(--deep); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em;
+      margin-bottom: 8px;
+    }
+    .sec-head h2 { font-size: clamp(1.7rem, 3vw, 2.2rem); line-height: 1.1; }
+
+    /* Categories Carousel */
+    .cat-row { display: flex; gap: 16px; overflow-x: auto; padding: 6px 2px 14px; scrollbar-width: none; }
+    .cat-row::-webkit-scrollbar { display: none; }
+    .cat-card {
+      width: 196px; flex-shrink: 0; border-radius: 18px; overflow: hidden;
+      background: var(--surface); border: 1px solid var(--line);
+      box-shadow: 0 10px 24px -16px rgba(0,0,0,0.18);
+      transition: .2s;
+    }
+    .cat-card:hover { transform: translateY(-4px); border-color: var(--brand); }
+    .cat-media {
+      height: 108px; position: relative; display: grid; place-items: center;
+      padding-bottom: 8px;
+    }
+    .cat-media .ico {
+      width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 22px;
+    }
+    .cat-wave { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 16px; }
+    .cat-body { padding: 12px 14px 14px; }
+    .cat-body h3 { font-size: 16px; margin-bottom: 6px; }
+    .cat-meta { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); font-weight: 600; }
+    .cat-arr {
+      width: 24px; height: 24px; border-radius: 50%; background: var(--soft); color: var(--deep);
+      display: grid; place-items: center; font-weight: 800;
+    }
+    .cat-card:hover .cat-arr { background: var(--brand); color: #fff; }
+    .car-btns { display: flex; gap: 8px; }
+    .car-btn {
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 1px solid var(--line); background: var(--surface); font-weight: 800;
+    }
+    .car-btn:hover { border-color: var(--brand); background: var(--soft); color: var(--brand); }
+
+    /* Value Pillars */
+    .pillars { display: grid; gap: 16px; padding: 14px 0; }
+    .pillar {
+      position: relative; overflow: hidden;
+      display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+      padding: 22px 24px 22px 28px;
+      box-shadow: 0 10px 26px -18px rgba(0,0,0,0.18);
+    }
+    .pillar::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; }
+    .p-cyan::before { background: linear-gradient(180deg, var(--cyan), transparent); }
+    .p-green::before { background: linear-gradient(180deg, var(--brand), var(--lime)); }
+    .p-coral::before { background: linear-gradient(180deg, var(--coral), transparent); }
+    .p-ico { width: 58px; height: 58px; border-radius: 16px; display: grid; place-items: center; font-size: 24px; }
+    .p-cyan .p-ico { background: var(--cyan); color: #fff; }
+    .p-green .p-ico { background: var(--deep); color: var(--lime); }
+    .p-coral .p-ico { background: var(--coral); color: #fff; }
+    .p-main { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+    .p-main h3 { font-size: 19px; display: flex; align-items: center; gap: 8px; }
+    .p-main p { color: var(--muted); font-size: 14px; margin-top: 4px; max-width: 54ch; }
+    .stitch-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .stitch-pill {
+      position: relative; padding: 6px 12px; border-radius: 10px;
+      background: var(--soft); border: 1px dashed var(--brand);
+      font-size: 12px; font-weight: 700;
+    }
+    .stamp-rect {
+      display: inline-flex; flex-direction: column; align-items: center;
+      border: 2px solid var(--deep); color: var(--deep);
+      border-radius: 6px; padding: 4px 10px; font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+      --r: -4deg;
+    }
+
+    /* How It Works — High-Contrast Showcase Band */
+    .steps-band {
+      position: relative; overflow: hidden;
+      background: linear-gradient(135deg, #3d0d1e, #5c162e 52%, #7a1f3d);
+      color: #fff; border-radius: 28px; padding: 38px 32px;
+      margin: 26px 0 36px;
+      box-shadow: 0 24px 52px -24px rgba(36, 19, 26, 0.54);
+    }
+    .steps-band::after {
+      content: ""; position: absolute; right: -80px; top: -80px;
+      width: 260px; height: 260px; border-radius: 50%;
+      background: rgba(242, 193, 78, 0.34); filter: blur(48px); pointer-events: none;
+    }
+    .steps-grid {
+      position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; margin-top: 28px;
+    }
+    .thread-line {
+      position: absolute; top: 20px; left: 48px; right: 48px; height: 18px; pointer-events: none;
+    }
+    .step { position: relative; z-index: 2; text-align: center; }
+    .step-num {
+      width: 52px; height: 52px; margin: 0 auto 14px; border-radius: 16px;
+      display: grid; place-items: center;
+      font-family: 'Bricolage Grotesque', sans-serif; font-size: 18px; font-weight: 800;
+    }
+    .sn-lime { background: var(--lime); color: var(--lime-ink); }
+    .sn-glass { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25); color: #fff; }
+    .sn-cyan { background: var(--cyan); color: #fff; }
+    .sn-brand { background: var(--brand); color: #fff; border: 1px solid rgba(255,255,255,0.35); }
+    .step h3 { font-size: 16px; margin-bottom: 5px; }
+    .step p { font-size: 12.5px; color: rgba(255,255,255,0.82); }
+
+    /* Work Showcase 4 Columns */
+    .work-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: var(--surface); border: 1px solid var(--line); border-radius: 24px; overflow: hidden;
+      box-shadow: 0 14px 34px -18px rgba(0,0,0,0.18);
+    }
+    .work-col {
+      display: flex; flex-direction: column; border-right: 1px solid var(--line); transition: .2s;
+    }
+    .work-col:last-child { border-right: none; }
+    .work-col:hover { background: var(--soft); }
+    .work-media {
+      height: 196px; position: relative; display: grid; place-items: center; overflow: hidden;
+    }
+    .work-pill {
+      position: absolute; top: 12px; left: 12px; z-index: 3;
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    }
+    .work-body { padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .work-body h3 { font-size: 18px; }
+    .work-body p { font-size: 12.5px; color: var(--muted); }
+    .work-cta {
+      margin-top: auto; display: inline-flex; width: fit-content; align-items: center; gap: 6px;
+      padding: 6px 13px; border-radius: 999px; background: var(--soft); font-size: 12px; font-weight: 700;
+    }
+    .work-col:hover .work-cta { background: var(--ink); color: #fff; }
+
+    /* Catalog & Product Cards */
+    .filter-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px;
+    }
+    .tabs {
+      display: flex; gap: 6px; overflow-x: auto;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px;
+    }
+    .tab {
+      border: none; background: transparent; color: var(--muted);
+      padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap;
+    }
+    .tab.active { background: var(--ink); color: #fff; }
+    .search-box {
+      height: 42px; padding: 0 16px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--surface); min-width: 220px; font-size: 13.5px;
+    }
+    .prod-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .prod {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 22px; overflow: hidden;
+      display: flex; flex-direction: column;
+      box-shadow: 0 10px 28px -16px rgba(0,0,0,0.18);
+      transition: .2s;
+    }
+    .prod:hover { transform: translateY(-4px); border-color: var(--brand); }
+    .prod-media {
+      aspect-ratio: 4/3; position: relative; display: grid; place-items: center;
+      background: linear-gradient(135deg,#faedf1,#fbecc8);
+    }
+    .prod-badge {
+      position: absolute; top: 12px; right: 12px;
+      background: var(--ink); color: var(--lime);
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .prod-body { padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 11px; flex: 1; }
+    .prod-body h3 { font-size: 17px; }
+    .prod-body .desc { font-size: 13px; color: var(--muted); }
+    .opt-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .opt-btn {
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    }
+    .opt-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .price-row {
+      display: flex; align-items: baseline; justify-content: space-between;
+      padding-top: 10px; border-top: 1px solid var(--line);
+    }
+    .price { font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; font-weight: 800; }
+    .price small { font-family: 'Inter', sans-serif; font-size: 12px; color: var(--muted); font-weight: 500; }
+    .save-tag { background: var(--lime); color: var(--lime-ink); padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .buy-row { display: flex; gap: 8px; margin-top: auto; }
+    .qty-inp {
+      width: 78px; text-align: center; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--bg); font-weight: 700; font-size: 13px;
+    }
+    .add-btn {
+      flex: 1; border: none; border-radius: 999px; padding: 10px 14px;
+      background: var(--ink); color: #fff; font-weight: 700; font-size: 13px; transition: .18s;
+    }
+    .add-btn:hover { background: var(--brand); }
+    .pers-btn {
+      width: 100%; border: 1px solid var(--line); background: var(--cyan-soft); color: var(--cyan-ink);
+      border-radius: 999px; padding: 8px; font-size: 12px; font-weight: 700;
+    }
+    .pers-btn:hover { background: var(--cyan); color: #fff; }
+
+    /* Map */
+    .map-card {
+      position: relative; overflow: hidden; margin-top: 40px;
+      display: grid; grid-template-columns: 0.95fr 1.05fr;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 24px;
+      box-shadow: 0 14px 34px -18px rgba(0,0,0,0.18);
+    }
+    .map-card::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 6px; z-index: 2;
+      background: linear-gradient(90deg, var(--deep), var(--brand), var(--cyan));
+    }
+    .map-info { position: relative; padding: 32px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
+    .map-info ul { list-style: none; display: grid; gap: 12px; margin-top: 16px; font-size: 14px; }
+    .map-frame { min-height: 310px; border-left: 1px solid var(--line); }
+    .map-frame iframe { width: 100%; height: 100%; min-height: 310px; border: 0; display: block; }
+
+    /* Footer with Wave */
+    .footer-wrap { margin-top: 48px; }
+    .footer-wave { display: block; width: 100%; height: 58px; margin-bottom: -1px; }
+    footer {
+      background: linear-gradient(90deg, #4a1124, #661933 50%, #541429);
+      color: #fff; padding: 32px 0 48px;
+    }
+    .foot-grid { display: grid; grid-template-columns: 1.25fr 1fr 1.1fr; gap: 32px; }
+    footer h4 { color: var(--lime); font-size: 13px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 12px; }
+    footer ul { list-style: none; display: grid; gap: 8px; font-size: 14px; }
+    .foot-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .foot-bottom {
+      margin-top: 32px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.22);
+      font-size: 13px; color: rgba(255,255,255,0.85);
+    }
+
+    /* Template Switcher Bar */
+    .switcher {
+      position: fixed; left: 16px; bottom: 16px; z-index: 60;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+      background: rgba(16, 24, 28, 0.92); color: #fff;
+      padding: 7px 10px; border-radius: 999px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 12px 28px -8px rgba(0,0,0,0.45);
+      font-size: 11.5px; font-weight: 700;
+      max-width: calc(100vw - 32px);
+    }
+    .switcher a { padding: 4px 10px; border-radius: 999px; color: rgba(255,255,255,0.82); white-space: nowrap; }
+    .switcher a:hover { background: rgba(255,255,255,0.14); color: #fff; }
+    .switcher a.curr { background: var(--lime); color: var(--lime-ink); }
+
+    @media (max-width: 960px) {
+      nav { display: none; }
+      .hero-grid, .work-grid, .prod-grid, .map-card, .foot-grid { grid-template-columns: 1fr; }
+      .steps-grid { grid-template-columns: repeat(2, 1fr); }
+      .thread-line { display: none; }
+      .work-col { border-right: none; border-bottom: 1px solid var(--line); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="promo-wrap">
+    <div class="marquee">
+      <div class="marquee-track">
+        <span class="marquee-item"><b>Descuento en tu diseño</b> en tu primera compra · Enviamos boceto digital antes de producción ·</span>
+        <span class="marquee-item"><b>Descuento en tu diseño</b> en tu primera compra · Enviamos boceto digital antes de producción ·</span>
+        <span class="marquee-item"><b>Descuento en tu diseño</b> en tu primera compra · Enviamos boceto digital antes de producción ·</span>
+        <span class="marquee-item"><b>Descuento en tu diseño</b> en tu primera compra · Enviamos boceto digital antes de producción ·</span>
+      </div>
+    </div>
+    <svg class="wave-bar" viewBox="0 0 1440 40" preserveAspectRatio="none">
+      <path d="M0,-2 L1440,-2 L1440,18 C1240,36 1060,6 880,20 C700,34 520,6 340,22 C170,36 80,10 0,20 Z" fill="#5c162e"/>
+    </svg>
+  </div>
+
+  <header>
+    <div class="container header-inner">
+      <a href="#top" class="logo">
+        <img src="../public/logo-urdi.png" alt="Urdi Publicidad" onerror="this.outerHTML='<span>URDI</span>'" />
+      </a>
+      <nav id="mainNav">
+        <a href="#catalogo" class="nav-pers">✦ Personalizar</a>
+        <a href="#categorias" class="nav-link active">Categorías</a>
+        <a href="#como" class="nav-link">Cómo ordenar</a>
+        <a href="#trabajos" class="nav-link">Trabajos</a>
+        <a href="#catalogo" class="nav-link">Más vendidos</a>
+        <a href="#ubicacion" class="nav-link">Ubicación</a>
+      </nav>
+      <button class="cart-btn" type="button" onclick="alert('Cotización demo: ' + cartCount + ' artículo(s) agregados.')">
+        Mi cotización <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+    <svg class="header-wave" viewBox="0 0 1440 40" preserveAspectRatio="none">
+      <path d="M0,-2 L1440,-2 L1440,18 C1240,36 1060,6 880,20 C700,34 520,6 340,22 C170,36 80,10 0,20 Z" fill="#fbf7f2"/>
+      <path d="M0,20 C80,10 170,36 340,22 C520,6 700,34 880,20 C1060,6 1240,36 1440,18" fill="none" stroke="#eadfd6" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
+    </svg>
+  </header>
+
+  <main id="top" class="container">
+    <!-- 1. Hero 3 bloques -->
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <span class="eyebrow"><i>✦</i> +20 años produciendo para marcas en CDMX</span>
+          <h1>
+            Tu marca en cada detalle.
+            <span class="grad-text">Personaliza</span>
+            <span class="stitch-chip">
+              <svg><rect x="0" y="0" width="100%" height="100%" rx="9" fill="none" stroke="#d9385a" stroke-width="1.4" stroke-dasharray="4 4" class="stitch-march"/></svg>
+              al instante.
+            </span>
+          </h1>
+          <p class="hero-sub">Sellos, stickers, bordados, lanyards, pulseras y reconocimientos personalizados. Elige tus opciones y cotiza al momento.</p>
+          <div class="cta-row">
+            <a href="#catalogo" class="btn-dark"><b>✦</b> Personalizar ahora →</a>
+            <a href="https://wa.me/525544780372" target="_blank" class="btn-light">💬 Cotizar por WhatsApp</a>
+          </div>
+        </div>
+
+        <div class="bento-wrap">
+          <div class="bento-glow"></div>
+          <div class="center-seal">
+            <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="43" fill="none" stroke="#f2c14e" stroke-width="2.2" stroke-dasharray="4 4" class="stitch-march"/></svg>
+            <div><strong>URDI</strong><span>CDMX</span></div>
+          </div>
+          <div class="bento-grid">
+            <a href="#catalogo" class="tile t1"><span class="t-ico">🏷️</span><div><div class="t-name">Stickers</div><div class="t-price">desde $4.50 →</div></div></a>
+            <a href="#catalogo" class="tile t2"><span class="t-ico">🖋️</span><div><div class="t-name">Sellos</div><div class="t-price">desde $180 →</div></div></a>
+            <a href="#catalogo" class="tile t3"><span class="t-ico">🧵</span><div><div class="t-name">Bordados</div><div class="t-price">desde $65 →</div></div></a>
+            <a href="#catalogo" class="tile t4"><span class="t-ico">🎗️</span><div><div class="t-name">Lanyards</div><div class="t-price">desde $28 →</div></div></a>
+          </div>
+        </div>
+
+        <div class="proof-card">
+          <svg class="stamp-abs stamp-anim" style="--r:-10deg" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="54" fill="none" stroke="#d9385a" stroke-width="2.4"/>
+            <circle cx="60" cy="60" r="47" fill="none" stroke="#d9385a" stroke-width="1.2" stroke-dasharray="3 2.5"/>
+            <rect x="12" y="45" width="96" height="30" rx="4" fill="#fff" fill-opacity=".92" stroke="#d9385a" stroke-width="1.8"/>
+            <text x="60" y="33" text-anchor="middle" fill="#d9385a" font-size="9.5" font-weight="800" letter-spacing="1.8">★ BOCETO ★</text>
+            <text x="60" y="64" text-anchor="middle" fill="#d9385a" font-size="12.5" font-weight="800" letter-spacing="1.2">APROBADO</text>
+            <text x="60" y="96" text-anchor="middle" fill="#d9385a" font-size="9" font-weight="800" letter-spacing="1.6">• GRATIS •</text>
+          </svg>
+          <div class="proof-top">
+            <span class="proof-ico">🖥️</span>
+            <span class="badge-lime">Sin costo extra</span>
+          </div>
+          <h2>Enviamos boceto digital antes de producción</h2>
+          <p>Revisas tu diseño en línea y solicitas cambios antes de imprimir o fabricar.</p>
+          <ul class="proof-list">
+            <li><svg width="13" height="13" viewBox="0 0 20 20"><path d="M4 4L16 16" stroke="#d9385a" stroke-width="3" stroke-linecap="round" pathLength="1" class="cross-a"/><path d="M16 4L4 16" stroke="#d9385a" stroke-width="3" stroke-linecap="round" pathLength="1" class="cross-b"/></svg> Ajustes antes de imprimir o bordar</li>
+            <li><svg width="13" height="13" viewBox="0 0 20 20"><path d="M4 4L16 16" stroke="#d9385a" stroke-width="3" stroke-linecap="round" pathLength="1" class="cross-a"/><path d="M16 4L4 16" stroke="#d9385a" stroke-width="3" stroke-linecap="round" pathLength="1" class="cross-b"/></svg> Hasta 20% de descuento por volumen</li>
+            <li><svg width="13" height="13" viewBox="0 0 20 20"><path d="M4 4L16 16" stroke="#1f7a54" stroke-width="3" stroke-linecap="round" pathLength="1" class="cross-a"/><path d="M16 4L4 16" stroke="#1f7a54" stroke-width="3" stroke-linecap="round" pathLength="1" class="cross-b"/></svg> Entrega en tienda física CDMX o envío</li>
+          </ul>
+        </div>
+      </div>
+      <svg class="sec-wave" viewBox="0 0 1200 24" preserveAspectRatio="none"><path d="M0,13 C120,4 240,22 360,12 C480,2 600,22 720,12 C840,2 960,22 1080,12 C1140,7 1175,10 1200,12" fill="none" stroke="#d9385a" stroke-width="1.5" opacity=".32" vector-effect="non-scaling-stroke"/></svg>
+    </section>
+
+    <!-- 2. Categorías -->
+    <section id="categorias">
+      <div class="sec-head">
+        <div>
+          <span class="sec-tag">Líneas de producción</span>
+          <h2>Categorías</h2>
+        </div>
+        <div class="car-btns">
+          <button class="car-btn" type="button" onclick="scrollCats(-220)">‹</button>
+          <button class="car-btn" type="button" onclick="scrollCats(220)">›</button>
+        </div>
+      </div>
+      <div class="cat-row" id="catRow">
+        <a href="#catalogo" class="cat-card"><div class="cat-media" style="background:linear-gradient(135deg,#faedf1,#fbecc8)"><span class="ico" style="background:#5c162e;color:#f2c14e">🏷️</span><svg class="cat-wave" viewBox="0 0 400 24" preserveAspectRatio="none"><path d="M0,12 C75,24 145,2 215,12 C285,22 340,4 400,13 L400,26 L0,26 Z" fill="#fff"/></svg></div><div class="cat-body"><h3>Stickers</h3><div class="cat-meta"><span>desde $4.50</span><span class="cat-arr">→</span></div></div></a>
+        <a href="#catalogo" class="cat-card"><div class="cat-media" style="background:linear-gradient(135deg,#e6f5ee,#d4efe2)"><span class="ico" style="background:#1f7a54;color:#fff">🖋️</span><svg class="cat-wave" viewBox="0 0 400 24" preserveAspectRatio="none"><path d="M0,12 C75,24 145,2 215,12 C285,22 340,4 400,13 L400,26 L0,26 Z" fill="#fff"/></svg></div><div class="cat-body"><h3>Sellos</h3><div class="cat-meta"><span>desde $180</span><span class="cat-arr">→</span></div></div></a>
+        <a href="#catalogo" class="cat-card"><div class="cat-media" style="background:linear-gradient(135deg,#fbecc8,#faedf1)"><span class="ico" style="background:#d9385a;color:#fff">🧵</span><svg class="cat-wave" viewBox="0 0 400 24" preserveAspectRatio="none"><path d="M0,12 C75,24 145,2 215,12 C285,22 340,4 400,13 L400,26 L0,26 Z" fill="#fff"/></svg></div><div class="cat-body"><h3>Bordados</h3><div class="cat-meta"><span>desde $65</span><span class="cat-arr">→</span></div></div></a>
+        <a href="#catalogo" class="cat-card"><div class="cat-media" style="background:linear-gradient(135deg,#fdebf0,#e6f5ee)"><span class="ico" style="background:#d9385a;color:#fff">🎗️</span><svg class="cat-wave" viewBox="0 0 400 24" preserveAspectRatio="none"><path d="M0,12 C75,24 145,2 215,12 C285,22 340,4 400,13 L400,26 L0,26 Z" fill="#fff"/></svg></div><div class="cat-body"><h3>Lanyards</h3><div class="cat-meta"><span>desde $28</span><span class="cat-arr">→</span></div></div></a>
+        <a href="#catalogo" class="cat-card"><div class="cat-media" style="background:linear-gradient(135deg,#faedf1,#fbecc8)"><span class="ico" style="background:#24131a;color:#f2c14e">🎟️</span><svg class="cat-wave" viewBox="0 0 400 24" preserveAspectRatio="none"><path d="M0,12 C75,24 145,2 215,12 C285,22 340,4 400,13 L400,26 L0,26 Z" fill="#fff"/></svg></div><div class="cat-body"><h3>Pulseras Tyvek</h3><div class="cat-meta"><span>desde $3.80</span><span class="cat-arr">→</span></div></div></a>
+        <a href="#catalogo" class="cat-card"><div class="cat-media" style="background:linear-gradient(135deg,#e6f5ee,#d4efe2)"><span class="ico" style="background:#1f7a54;color:#fff">🏆</span><svg class="cat-wave" viewBox="0 0 400 24" preserveAspectRatio="none"><path d="M0,12 C75,24 145,2 215,12 C285,22 340,4 400,13 L400,26 L0,26 Z" fill="#fff"/></svg></div><div class="cat-body"><h3>Reconocimientos</h3><div class="cat-meta"><span>desde $390</span><span class="cat-arr">→</span></div></div></a>
+      </div>
+    </section>
+
+    <!-- 3. Pilares -->
+    <section class="pillars">
+      <div class="pillar p-cyan">
+        <div class="p-ico">🖥️</div>
+        <div class="p-main">
+          <div>
+            <h3>Bocetos en línea</h3>
+            <p>Enviamos tu prueba digital una vez realizado el pedido. Revísala y solicita cambios antes de producir.</p>
+          </div>
+          <span class="sec-tag" style="margin:0;background:var(--cyan-soft);color:var(--cyan-ink)">Prueba gratis</span>
+        </div>
+      </div>
+      <div class="pillar p-green">
+        <div class="p-ico">📍</div>
+        <div class="p-main">
+          <div>
+            <h3>Tienda física CDMX</h3>
+            <p>Isabel la Católica #454, Local 3 · Centro de la Ciudad de México.</p>
+          </div>
+          <span class="stamp-rect stamp-anim">LOCAL 3<small style="font-size:8px;opacity:.8">CENTRO CDMX</small></span>
+        </div>
+      </div>
+      <div class="pillar p-coral">
+        <div class="p-ico">🏅</div>
+        <div class="p-main">
+          <div>
+            <h3>Materiales de calidad</h3>
+            <p>Manejamos los mejores materiales y tintas. Dibuja, imprime y personaliza tus productos.</p>
+          </div>
+          <div class="stitch-badges">
+            <span class="stitch-pill">× Tintas originales</span>
+            <span class="stitch-pill">× Epson</span>
+            <span class="stitch-pill">× Mimaki</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Cómo ordenar -->
+    <section id="como" class="steps-band">
+      <div style="position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px">
+        <div>
+          <span style="display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:var(--lime);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Proceso en 5 pasos</span>
+          <h2 style="font-size:clamp(1.75rem,3vw,2.3rem)">Cómo ordenar con nosotros</h2>
+        </div>
+        <p style="font-size:13.5px;color:rgba(255,255,255,.82);max-width:38ch">Desde tu cotización en línea hasta la entrega final, con boceto digital incluido antes de producir.</p>
+      </div>
+      <div class="steps-grid">
+        <svg class="thread-line" viewBox="0 0 600 18" preserveAspectRatio="none">
+          <path d="M0 9 Q 37.5 3, 75 9 T 150 9 T 225 9 T 300 9 T 375 9 T 450 9 T 525 9 T 600 9" fill="none" stroke="#f2c14e" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="10 6" class="stitch-march"/>
+        </svg>
+        <div class="step"><div class="step-num sn-lime">1</div><h3>Elige</h3><p>Escoge categoría y productos.</p></div>
+        <div class="step"><div class="step-num sn-glass">2</div><h3>Personaliza</h3><p>Ajusta opciones y cantidad.</p></div>
+        <div class="step"><div class="step-num sn-cyan">3</div><h3>Cotiza</h3><p>Envía tu pedido y recibe folio.</p></div>
+        <div class="step"><div class="step-num sn-glass">4</div><h3>Aprueba boceto</h3><p>Revisa tu prueba digital en línea.</p></div>
+        <div class="step"><div class="step-num sn-brand">5</div><h3>Producimos</h3><p>Fabricamos y entregamos tu pedido.</p></div>
+      </div>
+    </section>
+
+    <!-- 5. Video · Trabajos -->
+    <section id="trabajos" style="padding: 12px 0 36px">
+      <div class="sec-head">
+        <div>
+          <span class="sec-tag" style="background:var(--coral-soft);color:var(--coral-ink)">▶ Video · Trabajos</span>
+          <h2>Nuestros trabajos</h2>
+        </div>
+        <p style="font-size:14px;color:var(--muted)">Explora nuestras 4 líneas principales y cotiza al momento.</p>
+      </div>
+      <div class="work-grid">
+        <a href="#catalogo" class="work-col">
+          <div class="work-media" style="background:linear-gradient(135deg,#faedf1,#fbecc8)">
+            <span class="work-pill" style="background:var(--ink);color:var(--lime)">▶ Trabajo</span>
+            <span style="font-size:52px">🏷️</span>
+            <svg class="cat-wave" viewBox="0 0 400 24" preserveAspectRatio="none"><path d="M0,12 C75,24 145,2 215,12 C285,22 340,4 400,13 L400,26 L0,26 Z" fill="#fff"/></svg>
+          </div>
+          <div class="work-body"><h3>Stickers</h3><p>Vinil troquelado, etiquetas y acabados duraderos.</p><span class="work-cta">Ver opciones →</span></div>
+        </a>
+        <a href="#catalogo" class="work-col">
+          <div class="work-media" style="background:linear-gradient(135deg,#fbecc8,#faedf1)">
+            <span class="work-pill" style="background:var(--ink);color:var(--lime)">▶ Sello</span>
+            <svg class="stamp-abs stamp-anim" style="top:10px;right:10px;width:66px;height:66px;--r:10deg" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="54" fill="none" stroke="#5c162e" stroke-width="2.4"/>
+              <rect x="14" y="45" width="92" height="30" rx="4" fill="#fff" fill-opacity=".9" stroke="#5c162e" stroke-width="1.8"/>
+              <text x="60" y="33" text-anchor="middle" fill="#5c162e" font-size="9.5" font-weight="800">★ URDI ★</text>
+              <text x="60" y="64" text-anchor="middle" fill="#5c162e" font-size="13" font-weight="800">SELLOS</text>
+              <text x="60" y="96" text-anchor="middle" fill="#5c162e" font-size="9" font-weight="800">• EXPRESS •</text>
+            </svg>
+            <span style="font-size:52px">🖋️</span>
+            <svg class="cat-wave" viewBox="0 0 400 24" preserveAspectRatio="none"><path d="M0,12 C75,24 145,2 215,12 C285,22 340,4 400,13 L400,26 L0,26 Z" fill="#fff"/></svg>
+          </div>
+          <div class="work-body"><h3>Sellos</h3><p>Autoentintables, madera y acrílico con precisión.</p><span class="work-cta">Ver opciones →</span></div>
+        </a>
+        <a href="#catalogo" class="work-col">
+          <div class="work-media" style="background:linear-gradient(135deg,#e6f5ee,#d4efe2)">
+            <svg style="position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 22px);pointer-events:none"><rect x="0" y="0" width="100%" height="100%" rx="10" fill="none" stroke="#1f7a54" stroke-width="1.7" stroke-dasharray="7 5" class="stitch-march"/></svg>
+            <span class="work-pill" style="background:var(--cyan);color:#fff">▶ Bordado</span>
+            <span style="font-size:52px">🧵</span>
+            <svg class="cat-wave" viewBox="0 0 400 24" preserveAspectRatio="none"><path d="M0,12 C75,24 145,2 215,12 C285,22 340,4 400,13 L400,26 L0,26 Z" fill="#fff"/></svg>
+          </div>
+          <div class="work-body"><h3>Bordados</h3><p>Logos y nombres en gorras, playeras y parches.</p><span class="work-cta">Ver opciones →</span></div>
+        </a>
+        <a href="#catalogo" class="work-col">
+          <div class="work-media" style="background:linear-gradient(135deg,#fdebf0,#e6f5ee)">
+            <span class="work-pill" style="background:var(--coral);color:#fff">▶ Trabajo</span>
+            <span style="font-size:52px">🎗️</span>
+            <svg class="cat-wave" viewBox="0 0 400 24" preserveAspectRatio="none"><path d="M0,12 C75,24 145,2 215,12 C285,22 340,4 400,13 L400,26 L0,26 Z" fill="#fff"/></svg>
+          </div>
+          <div class="work-body"><h3>Lanyards</h3><p>Cintas sublimadas e impresas para eventos y empresas.</p><span class="work-cta">Ver opciones →</span></div>
+        </a>
+      </div>
+    </section>
+
+    <!-- 6. Más vendidos -->
+    <section id="catalogo" style="padding: 18px 0 24px">
+      <div class="sec-head">
+        <div>
+          <span class="sec-tag">Cotiza directo</span>
+          <h2>Más vendidos</h2>
+        </div>
+        <input class="search-box" id="searchInput" type="search" placeholder="Buscar producto..." oninput="renderProducts()" />
+      </div>
+      <div class="filter-bar">
+        <div class="tabs" id="filterTabs">
+          <button class="tab active" type="button" data-cat="all">Destacados</button>
+          <button class="tab" type="button" data-cat="stickers">Stickers</button>
+          <button class="tab" type="button" data-cat="sellos">Sellos</button>
+          <button class="tab" type="button" data-cat="bordados">Bordados</button>
+          <button class="tab" type="button" data-cat="lanyards">Lanyards</button>
+        </div>
+      </div>
+      <div class="prod-grid" id="prodGrid"></div>
+    </section>
+
+    <!-- 7. Mapa -->
+    <section id="ubicacion" class="map-card">
+      <div class="map-info">
+        <svg class="stamp-abs stamp-anim" style="top:18px;right:18px;width:72px;height:72px;--r:10deg" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="54" fill="none" stroke="#d9385a" stroke-width="2.4"/>
+          <rect x="14" y="45" width="92" height="30" rx="4" fill="#fff" stroke="#d9385a" stroke-width="1.8"/>
+          <text x="60" y="33" text-anchor="middle" fill="#d9385a" font-size="9.5" font-weight="800">★ URDI ★</text>
+          <text x="60" y="64" text-anchor="middle" fill="#d9385a" font-size="13" font-weight="800">CDMX</text>
+          <text x="60" y="96" text-anchor="middle" fill="#d9385a" font-size="9" font-weight="800">• LOCAL 3 •</text>
+        </svg>
+        <div>
+          <span class="sec-tag">Tienda física CDMX</span>
+          <h2 style="font-size:28px;margin-bottom:8px">Visítanos en el Centro de CDMX</h2>
+          <p style="font-size:14px;color:var(--muted)">Pasa a conocer materiales, recoger tu pedido o revisar tu diseño directamente con nuestro equipo.</p>
+          <ul>
+            <li><b>📍 Isabel la Católica #454, Local 3</b> · Ciudad de México</li>
+            <li>🕒 Lun a sáb, 10:00 a 19:00</li>
+            <li>📱 55 44 78 03 72 · ☎️ 55 55 19 24 97</li>
+          </ul>
+        </div>
+        <div class="cta-row">
+          <a href="https://www.google.com/maps/search/?api=1&query=Isabel+la+Cat%C3%B3lica+454+Ciudad+de+M%C3%A9xico" target="_blank" class="btn-dark">Abrir en Google Maps <b>↗</b></a>
+          <a href="https://wa.me/525544780372" target="_blank" class="btn-light">WhatsApp</a>
+        </div>
+      </div>
+      <div class="map-frame">
+        <iframe title="Mapa Urdi Publicidad" loading="lazy" src="https://maps.google.com/maps?q=Isabel%20la%20Cat%C3%B3lica%20454%2C%20Ciudad%20de%20M%C3%A9xico&t=&z=16&ie=UTF8&iwloc=&output=embed"></iframe>
+      </div>
+    </section>
+  </main>
+
+  <!-- 8. Footer con ola -->
+  <div class="footer-wrap">
+    <svg class="footer-wave" viewBox="0 0 1440 84" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="fg-05" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#4a1124"/><stop offset="50%" stop-color="#661933"/><stop offset="100%" stop-color="#541429"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,48 C240,14 460,64 720,34 C980,4 1200,56 1440,24 L1440,86 L0,86 Z" fill="#d9385a" fill-opacity=".22"/>
+      <path d="M0,38 C210,70 420,16 680,44 C940,72 1160,18 1440,46 L1440,88 L0,88 Z" fill="url(#fg-05)"/>
+    </svg>
+    <footer>
+      <div class="container">
+        <div class="foot-grid">
+          <div>
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+              <img src="../public/logo-urdi.png" alt="Urdi" style="height:52px" onerror="this.style.display='none'" />
+              <span style="padding:4px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:var(--lime);font-size:12px;font-weight:700">+20 años</span>
+            </div>
+            <p style="font-size:14px;color:rgba(255,255,255,.9);max-width:38ch">Somos una empresa de artículos publicitarios con más de 20 años de experiencia, ofreciendo calidad e innovación que facilitan tu imagen.</p>
+          </div>
+          <div>
+            <h4>Productos</h4>
+            <div class="foot-cols">
+              <ul><li><a href="#catalogo">Lanyards</a></li><li><a href="#catalogo">Stickers</a></li><li><a href="#catalogo">Bordados</a></li><li><a href="#catalogo">Sellos</a></li></ul>
+              <ul><li><a href="#catalogo">Pulseras sublimadas</a></li><li><a href="#catalogo">Pulseras Tyvek</a></li></ul>
+            </div>
+          </div>
+          <div>
+            <h4>Contacto</h4>
+            <ul>
+              <li>✉️ fer0207@hotmail.com</li>
+              <li>✉️ urdi-digitaluv@hotmail.com</li>
+              <li>💬 55 44 78 03 72</li>
+              <li>☎️ 55 55 19 24 97</li>
+              <li>📍 Isabel la Católica #454, Local 3</li>
+            </ul>
+          </div>
+        </div>
+        <div class="foot-bottom">Urdi Publicidad · Isabel la Católica #454, Local 3 · CDMX · Plantilla 05 (Borgoña & Salvia)</div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="switcher" role="navigation" aria-label="Cambiar paleta">
+    <a href="index.html">Galería</a>
+    <a href="01-shopify-esmeralda.html" title="Esmeralda & Lima" class="">01 · Esmeralda & Lima</a><a href="02-azul-marino-cian.html" title="Marino & Cian" class="">02 · Marino & Cian</a><a href="03-terracota-oliva.html" title="Oliva & Terracota" class="">03 · Oliva & Terracota</a><a href="04-grafito-lima-electrico.html" title="Grafito & Neón" class="">04 · Grafito & Neón</a><a href="05-borgona-dorado-salvia.html" title="Borgoña & Salvia" class="curr">05 · Borgoña & Salvia</a>
+  </div>
+
+  <script>
+    const PRODUCTS = [
+      { id: 1, cat: 'stickers', name: 'Stickers Troquelados Vinil', desc: 'Corte al contorno, resistentes al agua y sol.', base: 4.5, unit: 'pza', badge: 'Más pedido', icon: '🏷️', opts: ['Mate', 'Brillante', 'Holográfico'], qty: 100 },
+      { id: 2, cat: 'sellos', name: 'Sello Autoentintable Pro', desc: 'Tinta nítida de larga duración con logo y datos.', base: 185, unit: 'pza', badge: 'Entrega rápida', icon: '🖋️', opts: ['38×14 mm', '47×18 mm', 'Redondo'], qty: 1 },
+      { id: 3, cat: 'bordados', name: 'Bordado Corporativo en Gorra', desc: 'Hilo de alta densidad con ponchado profesional.', base: 95, unit: 'pza', badge: 'Empresas', icon: '🧵', opts: ['Frente', 'Frente + Lateral'], qty: 20 },
+      { id: 4, cat: 'lanyards', name: 'Lanyard Sublimado 20 mm', desc: 'Impresión full color doble vista con bandola.', base: 28, unit: 'pza', badge: 'Eventos', icon: '🎗️', opts: ['Bandola', 'Seguridad + Clip'], qty: 50 },
+      { id: 5, cat: 'stickers', name: 'Etiquetas en Rollo / Planilla', desc: 'Ideales para empaques, envíos y marcas.', base: 3.9, unit: 'pza', badge: 'Mayoreo', icon: '✨', opts: ['Papel Couche', 'Vinil Blanco'], qty: 200 },
+      { id: 6, cat: 'lanyards', name: 'Pulseras Tyvek Impresas', desc: 'Numeradas y resistentes al agua para accesos.', base: 3.8, unit: 'pza', badge: 'Top eventos', icon: '🎟️', opts: ['1 tinta', 'Full color'], qty: 100 }
+    ];
+    let activeCat = 'all', cartCount = 0;
+
+    function scrollCats(dx) { document.getElementById('catRow').scrollBy({ left: dx, behavior: 'smooth' }); }
+
+    function renderProducts() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase();
+      const list = PRODUCTS.filter(p => (activeCat === 'all' || p.cat === activeCat) && (p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)));
+      document.getElementById('prodGrid').innerHTML = list.map(p => {
+        const disc = p.qty >= 100 ? 15 : p.qty >= 50 ? 10 : 0;
+        const unit = (p.base * (1 - disc/100)).toFixed(2);
+        return `
+        <article class="prod">
+          <div class="prod-media">
+            <span style="font-size:48px">${p.icon}</span>
+            <span class="prod-badge">${p.badge}</span>
+            <svg class="cat-wave" viewBox="0 0 400 24" preserveAspectRatio="none"><path d="M0,12 C75,24 145,2 215,12 C285,22 340,4 400,13 L400,26 L0,26 Z" fill="#fff"/></svg>
+          </div>
+          <div class="prod-body">
+            <div><h3>${p.name}</h3><p class="desc">${p.desc}</p></div>
+            <div class="opt-row">${p.opts.map((o,i) => `<button type="button" class="opt-btn ${i===0?'active':''}" onclick="this.parentElement.querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('active'));this.classList.add('active')">${o}</button>`).join('')}</div>
+            <div class="price-row">
+              <span class="price">$${unit} <small>/ ${p.unit}</small></span>
+              ${disc ? `<span class="save-tag">Ahorra ${disc}%</span>` : ''}
+            </div>
+            <div class="buy-row">
+              <input class="qty-inp" type="number" min="1" value="${p.qty}" onchange="PRODUCTS.find(x=>x.id===${p.id}).qty=Math.max(1,+this.value||1);renderProducts()" />
+              <button class="add-btn" type="button" onclick="cartCount++;document.getElementById('cartCount').textContent=cartCount;this.textContent='✓ Agregado';setTimeout(()=>this.textContent='Agregar',1000)">Agregar</button>
+            </div>
+            <button class="pers-btn" type="button" onclick="alert('Abriría el Personalizador en vivo para: ${p.name}')">✦ Personalizar texto, color o logo</button>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    document.querySelectorAll('#filterTabs .tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#filterTabs .tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCat = btn.dataset.cat;
+        renderProducts();
+      });
+    });
+
+    const navLinks = [...document.querySelectorAll('#mainNav .nav-link')];
+    window.addEventListener('scroll', () => {
+      let current = '#categorias';
+      ['categorias','como','trabajos','catalogo','ubicacion'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= 160) current = '#' + id;
+      });
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === current));
+    }, { passive: true });
+
+    renderProducts();
+  </script>
+</body>
+</html>

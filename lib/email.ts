@@ -61,15 +61,13 @@ function buildHtml(input: QuoteEmailInput): string {
 }
 
 /**
- * Envía la propuesta por correo vía la API HTTP de Resend (sin SDK: un solo
- * fetch cubre esto, no se justifica agregar el paquete `resend`). No lanza
- * si falla — el envío de correo es un respaldo, no debe tumbar la creación
- * de la cotización (CLAUDE.md §6).
+ * Un solo fetch a la API HTTP de Resend cubre el envío (no se justifica
+ * agregar el paquete `resend`). No lanza si falla — el envío de correo es un
+ * respaldo, no debe tumbar la operación que lo dispara (CLAUDE.md §6).
  */
-export async function sendQuoteEmail(input: QuoteEmailInput): Promise<boolean> {
+async function sendEmail(input: { to: string; subject: string; html: string; bcc?: string }): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
-  const businessEmail = process.env.BUSINESS_EMAIL;
   if (!apiKey || !from) return false;
 
   try {
@@ -82,13 +80,48 @@ export async function sendQuoteEmail(input: QuoteEmailInput): Promise<boolean> {
       body: JSON.stringify({
         from,
         to: [input.to],
-        bcc: businessEmail ? [businessEmail] : undefined,
-        subject: `Tu cotización ${input.folio} — ${siteConfig.name} Publicidad`,
-        html: buildHtml(input),
+        bcc: input.bcc ? [input.bcc] : undefined,
+        subject: input.subject,
+        html: input.html,
       }),
     });
     return res.ok;
   } catch {
     return false;
   }
+}
+
+/** Envía la propuesta de cotización con sus partidas y totales. */
+export async function sendQuoteEmail(input: QuoteEmailInput): Promise<boolean> {
+  const businessEmail = process.env.BUSINESS_EMAIL;
+  return sendEmail({
+    to: input.to,
+    bcc: businessEmail,
+    subject: `Tu cotización ${input.folio} — ${siteConfig.name} Publicidad`,
+    html: buildHtml(input),
+  });
+}
+
+/** Envía la liga para consultar las cotizaciones asociadas a un correo (/mis-cotizaciones). */
+export async function sendQuoteLookupEmail(input: { to: string; link: string }): Promise<boolean> {
+  const html = `
+    <div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;color:#12291C;">
+      <div style="background:#0F3D26;color:#E8F6EC;padding:20px 24px;border-radius:16px 16px 0 0;">
+        <p style="margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#C7F07A;">${siteConfig.name} Publicidad</p>
+        <h1 style="margin:6px 0 0;font-size:20px;">Tus cotizaciones</h1>
+      </div>
+      <div style="border:1px solid #DBE9DC;border-top:none;padding:20px 24px;border-radius:0 0 16px 16px;">
+        <p>Pediste ver tus cotizaciones. Da clic en el botón para verlas (la liga vence en 15 minutos):</p>
+        <p style="margin-top:20px;">
+          <a href="${input.link}" style="background:#1F8A4C;color:#ffffff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold;display:inline-block;">Ver mis cotizaciones</a>
+        </p>
+        <p style="color:#5D7466;font-size:12px;margin-top:24px;">Si no pediste esto, puedes ignorar este correo.</p>
+      </div>
+    </div>`;
+
+  return sendEmail({
+    to: input.to,
+    subject: `Tus cotizaciones — ${siteConfig.name} Publicidad`,
+    html,
+  });
 }

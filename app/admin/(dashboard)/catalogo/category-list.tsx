@@ -65,7 +65,7 @@ export function CategoryList({ initialCategories }: { initialCategories: AdminCa
 
   if (categories.length === 0) {
     return (
-      <div className="rounded-[22px] border border-dashed border-border bg-card p-10 text-center">
+      <div className="rounded-[24px] border border-dashed border-border bg-card p-10 text-center">
         <p className="font-heading text-lg font-bold">Todavía no hay categorías</p>
         <p className="mt-1 text-sm text-muted-foreground">
           Crea tu primera categoría con el botón superior para empezar a cargar productos.
@@ -78,18 +78,18 @@ export function CategoryList({ initialCategories }: { initialCategories: AdminCa
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1.5 font-medium">
-          <GripVertical className="size-3.5 text-primary" />
+          <GripVertical className="size-3.5 text-cyan" />
           Arrastra o usa las flechas para definir el orden en que aparecen las categorías en la portada.
         </span>
         {isPending && (
-          <span className="rounded-full bg-soft px-2.5 py-0.5 font-semibold text-accent-foreground">
+          <span className="rounded-full bg-cyan-soft px-2.5 py-0.5 font-bold text-cyan-foreground">
             Guardando orden...
           </span>
         )}
       </div>
 
       {error && (
-        <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2 text-sm text-destructive">
+        <p className="rounded-xl border border-coral/35 bg-coral-soft px-3.5 py-2 text-sm font-medium text-coral-foreground">
           {error}
         </p>
       )}
@@ -106,13 +106,12 @@ export function CategoryList({ initialCategories }: { initialCategories: AdminCa
             <div
               key={category.id}
               ref={registerItemRef(category.id)}
-              className={`group relative flex flex-wrap items-center gap-3 rounded-[22px] border bg-card p-4 transition-shadow sm:flex-nowrap sm:gap-4 ${
-                isDragging
-                  ? "border-primary shadow-2xl ring-2 ring-primary/30"
-                  : category.active
-                    ? "border-border hover:border-primary/60 hover:shadow-md"
-                    : "border-border/80 opacity-75"
-              }`}
+              className={`group relative flex flex-wrap items-center gap-3 rounded-[22px] border bg-card p-4 transition-shadow sm:flex-nowrap sm:gap-4 ${isDragging
+                ? "border-cyan shadow-2xl ring-2 ring-cyan/35"
+                : category.active
+                  ? "border-border hover:border-brand/60 hover:shadow-md"
+                  : "border-border/80 opacity-75"
+                }`}
             >
               {/* Controles de orden: mango drag + botones accesibles */}
               <div className="flex items-center gap-1.5">
@@ -122,18 +121,18 @@ export function CategoryList({ initialCategories }: { initialCategories: AdminCa
                   disabled={isPending}
                   aria-label={`Arrastrar ${category.name} para reordenar`}
                   title="Arrastra para cambiar el orden"
-                  className="reorder-handle grid size-9 place-items-center rounded-xl border border-border bg-soft/60 text-accent-foreground transition hover:border-primary hover:bg-soft focus-visible:ring-2 focus-visible:ring-primary/50"
+                  className="reorder-handle grid size-9 place-items-center rounded-xl border-2 border-border bg-soft/60 text-accent-foreground transition hover:border-cyan hover:bg-cyan-soft hover:text-cyan-foreground focus-visible:ring-2 focus-visible:ring-cyan/50"
                 >
                   <GripVertical className="size-4" />
                 </button>
 
-                <div className="flex flex-col overflow-hidden rounded-lg border border-border bg-background">
+                <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-background">
                   <button
                     type="button"
                     disabled={isPending || index === 0}
                     onClick={() => moveByStep(index, "up")}
                     aria-label={`Subir ${category.name}`}
-                    className="grid size-5 place-items-center text-muted-foreground transition hover:bg-soft hover:text-accent-foreground disabled:opacity-30"
+                    className="grid size-5 place-items-center text-muted-foreground transition hover:bg-cyan-soft hover:text-cyan-foreground disabled:opacity-30"
                   >
                     <ArrowUp className="size-3" />
                   </button>
@@ -142,7 +141,7 @@ export function CategoryList({ initialCategories }: { initialCategories: AdminCa
                     disabled={isPending || index === categories.length - 1}
                     onClick={() => moveByStep(index, "down")}
                     aria-label={`Bajar ${category.name}`}
-                    className="grid size-5 place-items-center border-t border-border text-muted-foreground transition hover:bg-soft hover:text-accent-foreground disabled:opacity-30"
+                    className="grid size-5 place-items-center border-t border-border text-muted-foreground transition hover:bg-cyan-soft hover:text-cyan-foreground disabled:opacity-30"
                   >
                     <ArrowDown className="size-3" />
                   </button>
@@ -155,25 +154,24 @@ export function CategoryList({ initialCategories }: { initialCategories: AdminCa
                 className="flex min-w-0 flex-1 items-center gap-3.5"
               >
                 <span
-                  className={`grid size-13 shrink-0 place-items-center rounded-2xl transition ${
-                    category.active
-                      ? "bg-soft text-primary group-hover:bg-primary group-hover:text-primary-foreground"
-                      : "bg-muted text-muted-foreground"
-                  }`}
+                  className={`grid size-13 shrink-0 place-items-center rounded-2xl transition ${category.active
+                    ? "bg-soft text-brand group-hover:bg-brand group-hover:text-brand-foreground"
+                    : "bg-muted text-muted-foreground"
+                    }`}
                 >
                   <CategoryIcon name={category.icon} className="size-6" />
                 </span>
 
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-md bg-soft px-1.5 py-0.5 font-heading text-[11px] font-bold text-accent-foreground">
+                    <span className="rounded-md bg-cyan-soft px-1.5 py-0.5 font-heading text-[11px] font-extrabold text-cyan-foreground">
                       #{index + 1}
                     </span>
                     <span className="truncate font-heading text-lg font-bold text-foreground">
                       {category.name}
                     </span>
                     {category.badge && (
-                      <span className="rounded-full bg-lime px-2.5 py-0.5 text-[11px] font-bold text-[#12291c]">
+                      <span className="rounded-full bg-lime px-2.5 py-0.5 text-[11px] font-extrabold text-[#0f2419]">
                         {category.badge}
                       </span>
                     )}
@@ -196,8 +194,8 @@ export function CategoryList({ initialCategories }: { initialCategories: AdminCa
                       {category.product_count === 1 ? "" : "s"}
                     </span>
                     {category.seasonal_count > 0 && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-soft px-2 py-0.5 text-accent-foreground">
-                        <CalendarRange className="size-3 text-primary" />
+                      <span className="inline-flex items-center gap-1 rounded-full border border-coral/30 bg-coral-soft px-2 py-0.5 text-[11px] font-bold text-coral-foreground">
+                        <CalendarRange className="size-3" />
                         {category.seasonal_count} de temporada
                       </span>
                     )}
@@ -208,7 +206,7 @@ export function CategoryList({ initialCategories }: { initialCategories: AdminCa
               {/* Acciones derechas: activar/desactivar + entrar */}
               <div className="ml-auto flex shrink-0 items-center gap-3">
                 <div className="flex items-center gap-2">
-                  <span className="hidden text-xs font-medium text-muted-foreground md:inline">
+                  <span className="hidden text-xs font-semibold text-muted-foreground md:inline">
                     {category.active ? "Visible" : "Oculta"}
                   </span>
                   <Switch
@@ -221,7 +219,7 @@ export function CategoryList({ initialCategories }: { initialCategories: AdminCa
 
                 <Link
                   href={`/admin/catalogo/${category.slug}`}
-                  className="inline-flex items-center gap-1 rounded-xl bg-soft px-3 py-2 text-xs font-bold text-accent-foreground transition hover:bg-primary hover:text-primary-foreground"
+                  className="inline-flex items-center gap-1 rounded-full border-2 border-brand/25 bg-soft px-3.5 py-1.5 text-xs font-bold text-accent-foreground transition hover:border-brand hover:bg-brand hover:text-brand-foreground"
                 >
                   Productos <ChevronRight className="size-4" />
                 </Link>

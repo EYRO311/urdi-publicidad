@@ -25,27 +25,27 @@ export default async function AdminCategoryProductsPage({
         <div className="flex items-center gap-2 text-muted-foreground">
           <Link
             href="/admin/catalogo"
-            className="inline-flex items-center gap-1 font-bold text-accent-foreground hover:underline"
+            className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1 text-xs font-bold text-accent-foreground transition hover:border-brand hover:bg-soft"
           >
-            <ChevronLeft className="size-4" /> Catálogo
+            <ChevronLeft className="size-3.5" /> Catálogo
           </Link>
           <span>/</span>
-          <span className="font-medium text-foreground">{category.name}</span>
+          <span className="font-semibold text-foreground">{category.name}</span>
         </div>
 
         <Link
           href={`/categoria/${category.slug}`}
-          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-accent-foreground transition hover:border-primary"
+          className="inline-flex items-center gap-1.5 rounded-full border-2 border-cyan/35 bg-card px-3.5 py-1 text-xs font-bold text-cyan-foreground transition hover:border-cyan hover:bg-cyan-soft/55"
         >
           Ver en tienda <ExternalLink className="size-3.5" />
         </Link>
       </div>
 
-      {/* Encabezado de categoría en --deep + --lime */}
+      {/* Encabezado de categoría en --deep + --cyan + --lime */}
       <section className="rounded-[24px] bg-deep p-6 text-deep-foreground shadow-sm">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-4">
-            <span className="grid size-13 shrink-0 place-items-center rounded-2xl bg-lime/15 text-lime">
+            <span className="grid size-13 shrink-0 place-items-center rounded-2xl bg-cyan/20 text-cyan">
               <CategoryIcon name={category.icon} className="size-6" />
             </span>
             <div>
@@ -64,10 +64,10 @@ export default async function AdminCategoryProductsPage({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold">
+            <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold">
               {activeCount}/{products.length} activos
             </span>
-            <span className="rounded-full bg-lime/20 px-3 py-1 text-xs font-semibold text-lime">
+            <span className="rounded-full bg-coral/90 px-3 py-1 text-xs font-bold text-white">
               {seasonalCount} de temporada
             </span>
           </div>

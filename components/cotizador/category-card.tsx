@@ -12,21 +12,21 @@ export function CategoryCard({ category }: { category: Category }) {
 
   return (
     <Link href={`/categoria/${category.slug}`} className="group block h-full">
-      <article className="relative flex h-full flex-col gap-3.5 rounded-[22px] border border-border bg-card p-5 text-left transition hover:-translate-y-0.5 hover:border-primary hover:shadow-lg">
+      <article className="relative flex h-full flex-col gap-3.5 rounded-[24px] border border-border bg-card p-5 text-left shadow-2xs transition hover:-translate-y-0.5 hover:border-brand hover:shadow-lg">
         <div className="flex items-start justify-between gap-2">
-          <span className="grid size-13 place-items-center rounded-2xl bg-soft text-primary transition group-hover:bg-primary group-hover:text-primary-foreground">
+          <span className="grid size-13 place-items-center rounded-2xl bg-soft text-brand transition group-hover:bg-brand group-hover:text-brand-foreground">
             <CategoryIcon name={category.icon} className="size-6.5" />
           </span>
 
           <div className="flex flex-wrap justify-end gap-1.5">
             {category.badge && (
-              <span className="rounded-full bg-lime px-2.5 py-1 text-[11px] font-bold text-[#12291c]">
+              <span className="rounded-full bg-lime px-2.5 py-1 text-[11px] font-extrabold text-[#0f2419]">
                 {category.badge}
               </span>
             )}
             {seasonalCount > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-primary/25 bg-soft px-2.5 py-1 text-[11px] font-bold text-accent-foreground">
-                <CalendarRange className="size-3 text-primary" />
+              <span className="inline-flex items-center gap-1 rounded-full border border-coral/30 bg-coral-soft px-2.5 py-1 text-[11px] font-bold text-coral-foreground">
+                <CalendarRange className="size-3" />
                 Temporada
               </span>
             )}
@@ -34,7 +34,7 @@ export function CategoryCard({ category }: { category: Category }) {
         </div>
 
         <div>
-          <h3 className="text-xl font-bold">{category.name}</h3>
+          <h3 className="text-xl font-bold text-foreground">{category.name}</h3>
           {category.description && (
             <p className="mt-1 text-sm text-muted-foreground">{category.description}</p>
           )}
@@ -50,8 +50,8 @@ export function CategoryCard({ category }: { category: Category }) {
               <span>{category.products.length} productos</span>
             )}
           </span>
-          <span className="inline-flex items-center gap-1 font-bold text-primary">
-            Cotizar <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
+          <span className="inline-flex items-center gap-1 rounded-full bg-soft px-3 py-1 text-xs font-bold text-accent-foreground transition group-hover:bg-brand group-hover:text-brand-foreground">
+            Cotizar <ArrowRight className="size-3.5 transition group-hover:translate-x-0.5" />
           </span>
         </div>
       </article>

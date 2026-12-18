@@ -6,45 +6,108 @@ export const IVA_MODE: "add" | "included" = "add"; // pendiente confirmar con el
 
 export const siteConfig = {
   name: "Urdi",
-  tagline: "Tu marca en todo. Cotiza en minutos.",
+  tagline: "Tu marca en cada detalle. Cotiza al instante.",
   description:
-    "Sellos, pulseras, cintas, botones, bordados y reconocimientos personalizados. Elige opciones, ve el precio al momento y recibe tu propuesta por WhatsApp o correo.",
-  // Texto pedido por el dueño (27 nov 2026) específicamente para el pie de página.
+    "Sellos, stickers, bordados, lanyards, pulseras y reconocimientos personalizados. Elige tus opciones y cotiza al momento.",
+  heroProofTitle: "Enviamos boceto digital antes de producción",
+  heroProofDescription:
+    "Revisas tu diseño en línea y solicitas cambios antes de imprimir o fabricar.",
+  // Texto del pie de página según el boceto oficial del cliente.
   footerDescription:
-    "Fabricamos artículos publicitarios y personalizados: sellos, stickers, bordados, lanyards, reconocimientos, grabados láser, pulseras. ¡Calidad y creatividad para destacar tu marca!",
-  promoText: "Diseño gratis en tu primer pedido · Te enviamos una prueba digital antes de producir",
+    "Somos una empresa de artículos publicitarios con más de 20 años de experiencia, ofreciendo calidad e innovación que facilitan tu imagen.",
+  promoText: "30% Descuento en Diseño en tu Primer Compra · Enviamos boceto digital antes de producción",
 };
 
-// Columna "Explora" del pie de página (pedido del dueño, 27 nov 2026).
-// Lanyard aún no tiene categoría propia en el catálogo (ver memoria
-// "Catálogo real de Urdi": pendiente de resolver precio "bajo
-// cotización"), así que por ahora enlaza a la sección de categorías.
+// Cinta intermedia debajo del Hero según boceto ("Materiales Premium · Asesoría en tus Proyectos").
+export const heroTrustStrip = [
+  "Materiales Premium",
+  "Descuentos por Mayoreo",
+  "Asesoría en tus Proyectos",
+  "Boceto Digital Gratis",
+  "Tintas Originales Epson y Mimaki",
+] as const;
+
+// Columna "Productos" del pie de página (2 subcolumnas según boceto).
+// Cada entrada se resuelve contra las categorías activas en la base en SiteFooter
+// para caer a /#categorias si un slug aún no está activo y nunca romper con 404.
+export const footerProductsColumns = [
+  [
+    { label: "Lanyards", slug: "lanyards" },
+    { label: "Stickers", slug: "stickers" },
+    { label: "Bordados", slug: "bordados" },
+    { label: "Sellos", slug: "sellos" },
+  ],
+  [
+    { label: "Pulseras sublimadas", slug: "pulseras" },
+    { label: "Pulseras Tyvek", slug: "pulsera-tyvek" },
+  ],
+] as const;
+
+// Mantiene compatibilidad si otro módulo importa footerExplore.
 export const footerExplore = [
-  { label: "Sticker", href: "/categoria/stickers" },
-  { label: "Lanyard", href: "/#categorias" },
-  { label: "Pulsera Tyvek", href: "/categoria/pulseras" },
-  { label: "Bordados", href: "/categoria/bordados" },
-  { label: "Categorías", href: "/#categorias" },
+  ...footerProductsColumns[0],
+  ...footerProductsColumns[1],
+  { label: "Categorías", slug: null },
 ];
 
 export const contact = {
   whatsapp: process.env.NEXT_PUBLIC_BUSINESS_WHATSAPP ?? "5544780372",
-  phone: "55 5519 2497",
+  whatsappFormatted: "55 44 78 03 72",
+  instagramHandle: "urdipublicidad",
+  phone: "55 55 19 24 97",
   email: "fer0207@hotmail.com",
   emails: ["fer0207@hotmail.com", "urdi-digitaluv@hotmail.com"],
-  location: "Ciudad de México",
+  address: "Isabel la Católica #454, Local 3",
+  location: "Isabel la Católica #454, Local 3 · CDMX",
   schedule: "Lun a sáb, 10:00 a 19:00",
-  mapsUrl: "https://maps.google.com/?q=Ciudad+de+M%C3%A9xico",
+  mapsUrl: "https://www.google.com/maps/search/?api=1&query=Isabel+la+Cat%C3%B3lica+454+Ciudad+de+M%C3%A9xico",
+  mapsEmbedUrl:
+    "https://maps.google.com/maps?q=Isabel%20la%20Cat%C3%B3lica%20454%2C%20Ciudad%20de%20M%C3%A9xico&t=&z=16&ie=UTF8&iwloc=&output=embed",
 };
 
 export const benefits = [
-  "Diseño gratis al adaptar tu logo",
-  "Prueba digital antes de producir",
+  "Descuento en tu diseño en tu primera compra",
+  "Boceto digital antes de producción",
+  "Tienda física en CDMX",
+  "Tintas originales Epson y Mimaki",
   "Descuentos automáticos por volumen",
-  "Cotización al momento",
-  "Entrega en CDMX",
   "Asesoría directa por WhatsApp",
 ];
+
+// 4 pilares del boceto: Bocetos en línea, Tienda física CDMX, Materiales de calidad y Asesoría.
+export const valuePillars = [
+  {
+    id: "bocetos",
+    icon: "monitor",
+    title: "Bocetos en línea",
+    description:
+      "Enviamos tu prueba digital una vez realizado el pedido. Revísala y solicita cambios antes de producir.",
+    bullets: [] as string[],
+  },
+  {
+    id: "tienda",
+    icon: "map-pin",
+    title: "Tienda física CDMX",
+    description: contact.address,
+    bullets: [] as string[],
+  },
+  {
+    id: "materiales",
+    icon: "award",
+    title: "Materiales de calidad",
+    description:
+      "Manejamos los mejores materiales y tintas. Dibuja, imprime y personaliza tus productos.",
+    bullets: ["Tintas originales", "Epson", "Mimaki"],
+  },
+  {
+    id: "asesoria",
+    icon: "lightbulb",
+    title: "Asesoría",
+    description:
+      "Te ayudamos a elegir las mejores técnicas y materiales para tu proyecto.",
+    bullets: [] as string[],
+  },
+] as const;
 
 export const trustHighlights = [
   {
@@ -64,42 +127,94 @@ export const trustHighlights = [
   },
   {
     icon: "map-pin",
-    title: "Producción local en CDMX",
-    description: "Tiempos claros de 3 a 7 días hábiles tras aprobar tu diseño, con atención directa en la ciudad.",
+    title: "Tienda física en CDMX",
+    description: `${contact.address}. Tiempos claros de 3 a 7 días hábiles tras aprobar tu diseño.`,
   },
 ] as const;
 
+// 5 pasos de "Cómo ordenar con nosotros" (según boceto: ① ② ③ ④ ⑤).
 export const howItWorks = [
-  { title: "Elige", description: "Escoge la categoría y los productos que necesitas." },
-  { title: "Personaliza", description: "Ajusta tamaño, acabado, color y cantidad. Ves el total al momento." },
-  { title: "Recibe tu propuesta", description: "Envía tu cotización y recíbela por WhatsApp o correo al instante." },
-  { title: "Aprobamos y producimos", description: "Te mandamos prueba digital; al aprobarla fabricamos tu pedido." },
+  { title: "Elige", description: "Escoge categoría y productos." },
+  { title: "Personaliza", description: "Ajusta opciones y cantidad." },
+  { title: "Cotiza", description: "Envía tu pedido y recibe folio." },
+  { title: "Aprueba boceto", description: "Revisa tu prueba digital en línea." },
+  { title: "Producimos", description: "Fabricamos y entregamos tu pedido." },
 ];
+
+// 4 columnas de la sección "Video - técnicas" solicitadas por el cliente: Bordado, Sellos, Stickers y Botón.
+export const workShowcaseItems = [
+  {
+    title: "Bordado",
+    slug: "bordados",
+    icon: "shirt",
+    caption: "Máquinas bordadoras y acabados de alta densidad en gorras, playeras y parches.",
+    accent: "cyan",
+    videoFile: "bordado.mp4",
+  },
+  {
+    title: "Sellos",
+    slug: "sellos",
+    icon: "stamp",
+    caption: "Grabado láser de precisión en sellos autoentintables, madera y acrílico.",
+    accent: "deep",
+    videoFile: "sellos.mp4",
+  },
+  {
+    title: "Stickers",
+    slug: "stickers",
+    icon: "sticker",
+    caption: "Impresión con tintas originales y corte troquelado al contorno.",
+    accent: "brand",
+    videoFile: "stickers.mp4",
+  },
+  {
+    title: "Botón",
+    slug: "fotoboton",
+    icon: "circle-dot",
+    caption: "Armado y prensado de fotobotones publicitarios con alfiler o imán.",
+    accent: "coral",
+    videoFile: "boton.mp4",
+  },
+] as const;
 
 export const faq = [
   {
     question: "¿Tienen pedido mínimo?",
     answer:
-      "Depende del producto. En pulseras, cintas y botones publicitarios el mínimo empieza desde 10 o 20 piezas; sellos, bordados y placas se hacen desde una pieza.",
+      "Sí, manejamos cantidades mínimas dependiendo del producto. Mándanos tu cotización y con gusto te asesoramos.",
   },
   {
-    question: "¿El diseño tiene costo?",
-    answer: "Si ya tienes tu logo o arte, lo adaptamos sin costo. Si lo necesitas desde cero, te lo cotizamos aparte.",
+    question: "¿Cómo debo mandar mis archivos?",
+    answer:
+      "El archivo debe venir en formato PDF vectorizado, Illustrator, CorelDRAW o PNG/JPG. Esto depende de cada producto, revisa la categoría o producto para ver el detalle.",
   },
   {
-    question: "¿Veo cómo quedará antes de producir?",
-    answer: "Sí. Te enviamos una prueba digital y solo producimos cuando la apruebas.",
+    question: "¿Cuál es el tiempo de entrega?",
+    answer:
+      "Va desde 1 hora en el caso de sellos hasta 7 días hábiles en otros productos. Te indicamos el tiempo exacto en tu nota o cotización y buscamos ser lo más rápido posible.",
   },
   {
-    question: "¿Cómo funcionan los descuentos por volumen?",
-    answer: "Al aumentar la cantidad de piezas en cualquier producto, el descuento por mayoreo se aplica automáticamente en tu cotización.",
+    question: "¿Pueden ayudarme si no tengo diseño?",
+    answer:
+      "¡Por supuesto! Podemos apoyarte con la preparación de tu diseño. Contamos con 30% de descuento en diseño en tu primera compra.",
   },
   {
-    question: "¿Cuánto tarda mi pedido?",
-    answer: "Normalmente de 3 a 7 días hábiles después de aprobar el diseño, según el producto y la cantidad.",
+    question: "¿Cómo puedo realizar mi pago?",
+    answer:
+      "Puedes pagar directo en la página con Mercado Pago, o también por transferencia o pago directo en sucursal.",
   },
   {
-    question: "¿Cómo pago?",
-    answer: "Con transferencia o en el local. Se pide un anticipo para iniciar la producción.",
+    question: "¿Cuáles son las opciones de entrega o recogida de pedido?",
+    answer:
+      "Contamos con entrega en sucursal, cotizamos tu envío a cualquier parte de México, o puedes pedir un servicio de entrega (Uber, Didi o Indrive).",
+  },
+  {
+    question: "¿Cómo puedo facturar?",
+    answer:
+      "Para facturar mándanos tu número de folio, constancia de situación fiscal, correo electrónico y uso de CFDI.",
+  },
+  {
+    question: "¿Aún tienes dudas?",
+    answer: "Escríbenos por WhatsApp.",
   },
 ];
