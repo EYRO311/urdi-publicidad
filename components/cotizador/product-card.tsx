@@ -139,7 +139,7 @@ export function ProductCard({
         )}
 
         {product.badge && (
-          <span className="absolute top-3 right-3 rounded-full bg-[#102414]/90 px-2.5 py-0.5 text-[11px] font-bold text-lime shadow-xs backdrop-blur-xs">
+          <span className="absolute top-10 right-3 rounded-full bg-[#102414]/90 px-2.5 py-0.5 text-[11px] font-bold text-lime shadow-xs backdrop-blur-xs">
             {product.badge}
           </span>
         )}

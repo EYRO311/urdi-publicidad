@@ -25,9 +25,9 @@ export async function SiteFooter() {
             <Image
               src="/logo-urdi.png"
               alt={`${siteConfig.name} Publicidad`}
-              width={180}
-              height={100}
-              className="h-auto w-[155px] drop-shadow-sm"
+              width={220}
+              height={123}
+              className="h-auto w-[215px] drop-shadow-sm"
             />
             <span className="rounded-full border border-white/25 bg-white/12 px-3 py-0.5 font-heading text-xs font-bold text-lime">
               +20 años

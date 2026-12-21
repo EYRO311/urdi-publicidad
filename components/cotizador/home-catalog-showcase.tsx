@@ -4,9 +4,10 @@ import { useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import Link from "next/link";
 import { ArrowRight, CalendarRange, Check, ChevronLeft, ChevronRight, Flame } from "lucide-react";
-import { ProductCard } from "./product-card";
+import { BestsellerCard } from "./bestseller-card";
 import { CategoryIcon } from "./category-icon";
 import { useCart } from "./cart-context";
+import { getSeasonMeta } from "@/lib/seasons";
 import type { Category, Product, VolumeTier } from "@/lib/types";
 
 type ShowcaseTab = "featured" | "seasonal" | string;
@@ -149,11 +150,10 @@ export function HomeCatalogShowcase({
       blockClickUntil: dragRef.current.blockClickUntil,
     };
 
-    try {
-      el.setPointerCapture(e.pointerId);
-    } catch {
-      // Algunos navegadores táctiles no requieren capture explícito.
-    }
+    // Ojo: NO capturar el puntero aquí. Capturarlo desde pointerdown reasigna
+    // el mouseup/click al contenedor incluso en un tap sin arrastre, lo que
+    // impide que el clic llegue al botón de la tarjeta. Se captura más abajo
+    // solo cuando ya se confirmó un arrastre real.
     setIsDragging(true);
   }
 
@@ -166,11 +166,21 @@ export function HomeCatalogShowcase({
     const stepDx = e.clientX - dragRef.current.lastX;
     const dt = Math.max(8, now - dragRef.current.lastTime);
 
-    if (Math.abs(totalDx) > 5) {
+    if (Math.abs(totalDx) > 5 && !dragRef.current.moved) {
       dragRef.current.moved = true;
+      try {
+        el.setPointerCapture(dragRef.current.pointerId);
+      } catch {
+        // Algunos navegadores táctiles no requieren capture explícito.
+      }
     }
 
-    el.scrollLeft -= stepDx;
+    // Solo mueve el scroll una vez confirmado el arrastre: si se deja sin
+    // condición, el jitter normal de un clic ya desplaza el carrusel por
+    // debajo del cursor antes del mouseup, y el clic nunca llega al botón.
+    if (dragRef.current.moved) {
+      el.scrollLeft -= stepDx;
+    }
 
     dragRef.current.lastX = e.clientX;
     dragRef.current.lastTime = now;
@@ -363,19 +373,33 @@ export function HomeCatalogShowcase({
         data-dragging={isDragging}
         className="urdi-grab-track flex touch-pan-y gap-5 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        {displayedProducts.map((product) => (
-          <div
-            key={product.id}
-            className={`w-[280px] shrink-0 sm:w-[300px] ${isDragging ? "pointer-events-none" : ""}`}
-          >
-            <ProductCard
-              product={product}
-              categoryName={product.categoryName}
-              generalTiers={generalTiers}
-              onAdd={addLine}
-            />
-          </div>
-        ))}
+        {displayedProducts.map((product) => {
+          const seasonMeta = getSeasonMeta(product.season);
+          const badgeLabel = product.badge || seasonMeta?.shortLabel || "Más vendido";
+
+          return (
+            <div
+              key={product.id}
+              onClickCapture={(e) => {
+                if (
+                  dragRef.current.moved ||
+                  performance.now() < dragRef.current.blockClickUntil
+                ) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }
+              }}
+            >
+              <BestsellerCard
+                product={product}
+                categoryName={product.categoryName}
+                generalTiers={generalTiers}
+                badgeLabel={badgeLabel}
+                onAdd={addLine}
+              />
+            </div>
+          );
+        })}
       </div>
 
       {activeCategory && (

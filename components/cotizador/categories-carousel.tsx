@@ -296,7 +296,7 @@ export function CategoriesCarousel({ categories }: { categories: Category[] }) {
                     e.preventDefault();
                   }
                 }}
-                className={`urdi-grab-card group relative flex h-[360px] w-[260px] shrink-0 flex-col justify-between overflow-hidden rounded-[28px] border border-border/80 bg-gradient-to-br shadow-[0_18px_40px_-20px_rgba(17,22,18,0.28)] hover:border-[#00dd00] hover:shadow-[0_26px_52px_-20px_rgba(0,160,0,0.3)] sm:h-[405px] sm:w-[305px] lg:h-[440px] lg:w-[330px] ${theme.bg}`}
+                className={`urdi-grab-card group relative flex h-[300px] w-[215px] shrink-0 flex-col justify-between overflow-hidden rounded-[28px] border border-border/80 bg-gradient-to-br shadow-[0_18px_40px_-20px_rgba(17,22,18,0.28)] hover:border-[#00dd00] hover:shadow-[0_26px_52px_-20px_rgba(0,160,0,0.3)] sm:h-[335px] sm:w-[255px] lg:h-[365px] lg:w-[275px] ${theme.bg}`}
               >
                 {/* Imagen a sangre completa ocupando todo el recuadro grande */}
                 {imageUrl ? (

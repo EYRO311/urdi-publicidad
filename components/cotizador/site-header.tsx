@@ -61,10 +61,10 @@ export function SiteHeader() {
             <Image
               src="/logo-urdi.png"
               alt={`${siteConfig.name} Publicidad`}
-              width={132}
-              height={74}
+              width={178}
+              height={100}
               priority
-              className="h-12 w-auto object-contain"
+              className="h-16 w-auto object-contain"
             />
           </Link>
 

@@ -276,7 +276,7 @@ export function Hero({
       {/* Cinta corrediza horizontal entre el Hero y Productos ("Materiales Premium ✦ Asesoría en tus Proyectos") */}
       <div
         aria-label="Beneficios destacados"
-        className="marquee -rotate-2 mt-9 rounded-2xl border border-brand/25 bg-card py-2.5 text-xs font-extrabold tracking-wide text-foreground uppercase shadow-2xs sm:mt-11 sm:text-[13px]"
+        className="marquee mt-9 rounded-2xl border border-brand/25 bg-card py-2.5 text-xs font-extrabold tracking-wide text-foreground uppercase shadow-2xs sm:mt-11 sm:text-[13px]"
       >
         <div className="marquee-track">
           {[0, 1].map((copy) => (
